@@ -273,6 +273,9 @@
             .product-tile { min-height: 78px; }
             .receipt-header-row { padding-bottom: 5px; margin-bottom: 5px; }
         }
+        #detailsBtn { min-height: 40px; display:inline-flex; }
+        .receipt-footer > div:first-child { display:flex; flex-wrap:wrap; gap:4px; }
+        .receipt-footer .total-sum { white-space:nowrap; }
         .modal label { display: block; font-size: 14px; margin-bottom: 5px; }
         .modal input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; accent-color: var(--primary); }
         .client-tab { min-height: 44px; }
@@ -328,6 +331,7 @@
             <div class="receipt-footer">
                 <div>
                     <button class="pay-badge" onclick="openModal('modalDiscount')">Скидка <span id="discountLabel">0%</span></button>
+                    <button class="time-badge" id="detailsBtn" onclick="openDetails()">Детали</button>
                 </div>
                 <div style="text-align: right;">
                     <div class="total-label">ИТОГО К ОПЛАТЕ</div>
@@ -417,6 +421,7 @@
             <select class="select-box" id="newProdType">
                 <option value="piece">Штучный</option>
                 <option value="weight">Весовой (цена за кг)</option>
+                <option value="custom">Произвольная сумма</option>
                 <option value="delivery">Произвольная доставка</option>
                 <option value="bouquet">Цветочный букет (с номером)</option>
             </select>
@@ -433,6 +438,7 @@
             <select class="select-box" id="editCatType">
                 <option value="piece">Штучный</option>
                 <option value="weight">Весовой (цена за кг)</option>
+                <option value="custom">Произвольная сумма</option>
                 <option value="delivery">Произвольная доставка</option>
                 <option value="bouquet">Цветочный букет (с номером)</option>
             </select>
@@ -449,7 +455,7 @@
             <button class="btn-action secondary" style="color:var(--primary)" onclick="setPay('Перевод')">📱 Перевод</button>
             <button class="btn-action secondary" style="color:#f59e0b" onclick="setPay('Терминал')">💳 Терминал</button>
             <button class="btn-action secondary" style="color:var(--accent-red)" onclick="setPay('Долг')">📝 В долг</button>
-            <button class="btn-action secondary" onclick="openSplit()">Смешанная оплата</button>
+            <button class="btn-action secondary" onclick="openSplit()">Смешанная оплата / предоплата</button>
         </div>
     </div>
 
@@ -470,10 +476,40 @@
 
     <div class="overlay" id="modalSplit">
         <div class="modal">
-            <div class="modal-title">Смешанная оплата <button class="btn-icon" onclick="closeModal('modalSplit')">✕</button></div>
+            <div class="modal-title">Оплата <button class="btn-icon" onclick="closeModal('modalSplit')">✕</button></div>
             <div id="parts"></div>
+            <label for="secondTransfer">Второй перевод, ₽</label>
+            <div class="tools">
+                <input type="number" class="input-box" id="secondTransfer" placeholder="0" oninput="showDifference()">
+                <input type="time" class="input-box" id="secondTime" aria-label="Время второго перевода">
+            </div>
             <div class="hint" id="difference"></div>
+            <label><input type="checkbox" id="prepayment" onchange="showDifference()"> Предоплата</label>
             <button class="btn-action primary" onclick="saveSplit()">Сохранить оплату</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="modalDetails">
+        <div class="modal">
+            <div class="modal-title">Детали чека <button class="btn-icon" onclick="closeModal('modalDetails')">✕</button></div>
+            <label><input type="checkbox" id="berries"> По клубникам (отдельно)</label>
+            <label for="orderType">Заказ</label>
+            <select id="orderType" class="select-box" onchange="el('orderWhen').hidden = !this.value">
+                <option value="">Обычная продажа</option>
+                <option value="предзаказ">Предзаказ</option>
+                <option value="заказ">Заказ</option>
+                <option value="бронь">Бронь</option>
+            </select>
+            <div id="orderWhen">
+                <label for="orderDate">Дата и время заказа</label>
+                <input id="orderDate" class="input-box" type="date">
+                <input id="orderTime" class="input-box" type="time" aria-label="Время заказа">
+            </div>
+            <label for="paymentNote">Комментарий к оплате</label>
+            <input id="paymentNote" type="text" class="input-box" placeholder="Например: N к-900">
+            <label for="orderNote">Примечание к заказу</label>
+            <textarea id="orderNote" class="input-box" rows="2" placeholder="Например: Остальное при доставке"></textarea>
+            <button class="btn-action primary" onclick="saveDetails()">Сохранить</button>
         </div>
     </div>
 
@@ -481,8 +517,12 @@
         <div class="modal" style="max-width: 460px;">
             <div class="modal-title">Отчёт смены <button class="btn-icon" onclick="closeModal('modalReport')">✕</button></div>
             <label for="expensesInput">Прочие расходы из кассы, ₽</label>
-            <input type="number" class="input-box" id="expensesInput" placeholder="0" oninput="updateExpenses()">
+            <div class="tools" style="margin-bottom:10px">
+                <input id="expenseName" type="text" class="input-box" placeholder="На что" aria-label="Назначение расхода" oninput="state.expenseName = this.value.trim(); saveData(); refreshReport()">
+                <input type="number" class="input-box" id="expensesInput" placeholder="0" aria-label="Сумма расхода" oninput="updateExpenses()">
+            </div>
             <label id="deliveryLabel"><input type="checkbox" id="deliveryCash" onchange="state.deliveryCash = this.checked; saveData(); refreshReport()"> Доставку оплатили из кассы</label>
+            <div id="cashWarning" class="hint" hidden>Расходы превышают всю наличность. Проверьте сумму и начальную кассу.</div>
             <div class="report-box" id="reportContent" tabindex="0"></div>
             <button class="btn-action primary" onclick="copyReport()">Скопировать для WhatsApp</button>
             <button class="btn-action secondary" style="margin-top:8px" onclick="finishShift()">Закрыть смену</button>
@@ -793,11 +833,13 @@
         function saveTime() {
             let val = el('timeInput').value;
             getCurClient().time = val;
+            if (getCurClient().parts?.[2] && !getCurClient().parts[1]) getCurClient().terminalTime = val;
             saveData(); renderActiveClient(); closeModal('modalTime');
         }
 
         function clearTime() {
             getCurClient().time = '';
+            if (getCurClient().parts?.[2] && !getCurClient().parts[1]) getCurClient().terminalTime = '';
             saveData(); renderActiveClient(); closeModal('modalTime');
         }
 
@@ -810,7 +852,7 @@
             if (!editMode && state.startCash == null) openModal('modalStartCashInit');
             catalog.forEach(item => {
                 if (!item.name.toLowerCase().includes(query)) return;
-                let priceSub = (item.type === 'delivery' || item.type === 'bouquet') ? 'Ввод ₽' : (item.type === 'weight' ? `${item.price}₽/кг` : `${item.price}₽`);
+                let priceSub = ['delivery', 'bouquet', 'custom'].includes(item.type) ? 'Ввод ₽' : (item.type === 'weight' ? `${item.price}₽/кг` : `${item.price}₽`);
                 grid.innerHTML += `
                     <button class="product-tile" onclick="${editMode ? `openEditCatalogModal(${item.id},event)` : `handleCatalogClick(${item.id})`}">
                         ${editMode ? '<span class="edit-prod-btn">✏️</span>' : ''}
@@ -838,7 +880,7 @@
         function priceField(prefix) {
             const type = el(prefix+'Type').value;
             const input = el(prefix+'Price');
-            input.hidden = ['delivery', 'bouquet'].includes(type);
+            input.hidden = ['delivery', 'bouquet', 'custom'].includes(type);
             input.placeholder = type === 'weight' ? 'Цена за кг, ₽' : 'Цена за штуку, ₽';
         }
 
@@ -998,7 +1040,7 @@
                 } else if(item.type === 'piece') {
                     item.qty = val;
                     item.sum = val * item.price;
-                } else if(item.type === 'delivery' || item.type === 'bouquet' || item.type === 'legacy') {
+                } else if(['delivery','bouquet','legacy','custom'].includes(item.type)) {
                     item.sum = val;
                     item.price = val;
                 }
@@ -1015,12 +1057,13 @@
         function renderActiveClient() {
             const cli = getCurClient();
             document.getElementById('clientNameInput').value = cli.name || '';
-            el('payBadge').textContent = cli.pay === 'Нал' ? 'Наличные' : cli.pay;
+            el('payBadge').textContent = cli.prepayment ? 'Предоплата' : cli.pay === 'Нал' ? 'Наличные' : cli.pay;
+            el('detailsBtn').textContent = cli.berries ? 'По клубникам' : cli.orderType || 'Детали';
             el('timeBadge').style.display = ['Перевод','Терминал'].includes(cli.pay) || cli.parts?.[1] || cli.parts?.[2] ? '' : 'none';
             el('timeInput').value = cli.time || '';
             document.querySelector('.checkout-btn').disabled = !cli.items.length;
             if (!cli.items.length && cli.parts) {
-                delete cli.parts;
+                clearSplit(cli);
                 cli.pay = 'Нал';
                 cli.time = '';
                 el('payBadge').textContent = 'Наличные';
@@ -1080,7 +1123,7 @@
             const cli = getCurClient();
             if (cli.pay !== method) cli.time = '';
             cli.pay = method;
-            delete cli.parts;
+            clearSplit(cli);
             saveData(); renderActiveClient(); closeModal('modalPay'); 
             if(method === 'Перевод' || method === 'Терминал') {
                 document.getElementById('timeInput').value = getCurClient().time || '';
@@ -1099,18 +1142,48 @@
             return cli.parts || methods.map(method => method === cli.pay ? total(cli) : 0);
         }
 
+        function openDetails() {
+            const cli = getCurClient();
+            el('berries').checked = !!cli.berries;
+            for (const id of ['orderType','orderDate','orderTime','paymentNote','orderNote']) el(id).value = cli[id] || '';
+            el('orderWhen').hidden = !cli.orderType;
+            openModal('modalDetails');
+        }
+
+        function saveDetails() {
+            const cli = getCurClient();
+            cli.berries = el('berries').checked;
+            for (const id of ['orderType','orderDate','orderTime','paymentNote','orderNote']) cli[id] = el(id).value.trim();
+            if (!cli.orderType) cli.orderDate = cli.orderTime = '';
+            saveData(); renderActiveClient(); closeModal('modalDetails');
+        }
+
+        function clearSplit(cli) {
+            for (const key of ['parts','prepayment','secondTransfer','secondTime','terminalTime']) delete cli[key];
+        }
+
         function balanced(cli) {
-            return payments(cli).reduce((a,b) => a+b, 0) === total(cli);
+            const parts = payments(cli);
+            const paid = parts.reduce((a,b) => a+b, 0);
+            return cli.prepayment ? paid > 0 && paid < total(cli) && !parts[3] : paid === total(cli);
         }
 
         function openSplit() {
             const cli = getCurClient();
             if (!cli.items.length) return alert('Сначала добавьте товары');
             const parts = cli.parts || [];
-            el('parts').innerHTML = methods.map((method, i) => `
-                <label for="part${i}">${i === 0 ? 'Наличные' : method}, ₽</label>
-                <input class="input-box" type="number" inputmode="numeric" min="0" id="part${i}" value="${parts[i] || ''}" placeholder="0" oninput="showDifference()">
-            `).join('');
+            el('parts').innerHTML = methods.map((method, i) => {
+                const label = i === 0 ? 'Наличные' : method;
+                const value = (parts[i] || 0) - (i === 1 ? cli.secondTransfer || 0 : 0);
+                const time = i === 1 || i === 2 ? '<input type="time" class="input-box" id="partTime'+i+'" aria-label="Время: '+method+'">' : '';
+                return '<label for="part'+i+'">'+label+', ₽</label><div class="tools" style="margin-bottom:8px">' +
+                    '<input class="input-box" type="number" inputmode="numeric" min="0" id="part'+i+'" value="'+(value || '')+'" placeholder="0" oninput="showDifference()">'+time+'</div>';
+            }).join('');
+            el('partTime1').value = cli.time || '';
+            el('partTime2').value = cli.terminalTime || (!parts[1] ? cli.time || '' : '');
+            el('secondTransfer').value = cli.secondTransfer || '';
+            el('secondTime').value = cli.secondTime || '';
+            el('prepayment').checked = !!cli.prepayment;
             showDifference();
             closeModal('modalPay');
             openModal('modalSplit');
@@ -1118,67 +1191,105 @@
 
         function showDifference() {
             const sum = total(getCurClient());
-            const left = sum - methods.reduce((acc, _, i) => acc + Number(el('part'+i).value), 0);
-            el('difference').textContent = 'Чек: ' + money(sum) + ' · ' + (left ? (left > 0 ? 'Не хватает: ' : 'Лишние: ') + money(Math.abs(left)) : 'Сумма совпадает');
+            const left = sum - methods.reduce((acc, _, i) => acc + Number(el('part'+i).value), 0) - Number(el('secondTransfer').value);
+            const label = el('prepayment').checked ? 'Осталось доплатить: ' : 'Не хватает: ';
+            el('difference').textContent = 'Чек: ' + money(sum) + ' · ' + (left ? (left > 0 ? label : 'Лишние: ') + money(Math.abs(left)) : 'Сумма совпадает');
             return left;
         }
 
         function saveSplit() {
-            const parts = methods.map((_, i) => Number(el('part'+i).value));
-            if (parts.some((n,i) => !Number.isSafeInteger(n) || n < 0 || !el('part'+i).validity.valid)) return alert('Укажите целые суммы от 0');
-            if (showDifference() !== 0) return alert(el('difference').textContent);
+            const inputs = [...methods.map((_, i) => el('part'+i)), el('secondTransfer')];
+            if (inputs.some(input => !input.validity.valid || !Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0)) return alert('Укажите целые суммы от 0');
+            const parts = inputs.map(input => Number(input.value));
+            const second = parts.pop();
+            if (second && !parts[1]) return alert('Укажите первый перевод');
+            parts[1] += second;
+            const left = showDifference();
             const cli = getCurClient();
-            cli.parts = parts;
-            cli.pay = 'Смешанная';
-            if (!parts[1] && !parts[2]) cli.time = '';
+            const prepayment = el('prepayment').checked;
+            if (prepayment && (left <= 0 || left >= total(cli) || parts[3])) return alert('Для предоплаты укажите полученную часть суммы без долга');
+            if (!prepayment && left !== 0) return alert(el('difference').textContent);
+            Object.assign(cli, {parts, pay: 'Смешанная', prepayment, secondTransfer: second,
+                secondTime: second ? el('secondTime').value : '',
+                time: parts[1] ? el('partTime1').value : parts[2] ? el('partTime2').value : '',
+                terminalTime: parts[2] ? el('partTime2').value : ''});
             saveData(); renderActiveClient(); closeModal('modalSplit');
         }
 
-        function generateReport(end = dateTime()) {
-            const sums = [0,0,0,0];
-            let deliveries = 0, sales = 0, discounts = 0, count = 0;
-            let txt = '🍓 ОТЧЁТ ПО СМЕНЕ 🍓\n' + (state.started ? state.started + ' — ' : '') + end;
-            txt += `\n🏦 Начальная касса: ${money(state.startCash)}\n`;
-            state.clients.forEach((cli, idx) => {
-                if (!cli.items.length) return;
-                count++;
-                txt += `\n👤 ${cli.name.trim() || ('Клиент ' + (idx+1))}\n`;
-                const final = total(cli);
-                let raw = 0;
-                for (const item of cli.items) {
-                    const qty = item.unit ? ' (' + item.qty + ' ' + item.unit + ')' : '';
-                    txt += `• ${item.name}${qty} — ${money(item.sum)}\n`;
-                    raw += item.sum;
-                    if (item.type === 'delivery') deliveries += item.sum;
+        const amountText = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+        function clientText(cli, index) {
+            const name = (cli.name || '').trim().replace(/^Клиент\s*:?\s*\d+\s*/i, '');
+            const date = cli.orderDate ? cli.orderDate.slice(2).split('-').reverse().join('.') : '';
+            const order = [cli.orderType, date && 'на ' + date, cli.orderTime].filter(Boolean).join(' ');
+            const lines = [['Клиент: ' + index, name, order].filter(Boolean).join(' ')];
+            for (const item of cli.items) {
+                if (item.type === 'bouquet') lines.push(item.name.replace(/ \((?:№|N\s*)?([^()]+)\)$/i, ' N $1'));
+                else if (item.type === 'custom') lines.push(item.name + (cli.orderType ? ' на ' : ' - ') + amountText(item.sum));
+                else if (item.type === 'delivery') lines.push(item.name + ' - ' + amountText(item.sum));
+                else if (item.type === 'weight') lines.push(item.name + ' - ' + item.qty + ' г');
+                else if (item.type === 'legacy') lines.push(item.name);
+                else lines.push(item.name + ' - ' + item.qty);
+            }
+            const [cash, transfer, terminal, debt] = payments(cli);
+            const second = cli.secondTransfer || 0;
+            const pay = [];
+            if (cli.prepayment) pay.push('Предоплата');
+            const discount = cli.discount ? ' со скидкой' : '';
+            if (cash) pay.push('Нал' + discount + ' ' + amountText(cash));
+            if (transfer) pay.push((pay.length ? 'перевод ' : 'Перевод ') + amountText(transfer - second) + (cli.time ? ' ' + cli.time : ''));
+            if (second) pay.push('перевод ' + amountText(second) + (cli.secondTime ? ' ' + cli.secondTime : ''));
+            if (terminal) {
+                const time = cli.terminalTime || (!transfer ? cli.time : '');
+                pay.push('Терминал ' + amountText(terminal) + (time ? ' ' + time : ''));
+            }
+            if (debt) pay.push('Долг ' + amountText(debt));
+            if (cli.discount && !cash) pay.push('со скидкой');
+            if (cli.paymentNote) pay.push(cli.paymentNote);
+            lines.push('(' + pay.join(' ') + ')');
+            if (cli.orderNote) lines.push(cli.orderNote);
+            return lines.join('\n');
+        }
+
+        function generateReport() {
+            const main = [], berries = [];
+            let cash = 0, transfer = 0, terminal = 0, delivery = 0;
+            for (const cli of state.clients) {
+                if (!cli.items.length) continue;
+                if (cli.berries) {
+                    berries.push(clientText(cli, berries.length + 1));
+                    continue;
                 }
-                sales += final;
-                discounts += raw - final;
-                if (cli.discount) txt += `Скидка: ${cli.discount}% (−${money(raw - final)})\n`;
-                txt += `Итого: ${money(final)}\n`;
-                payments(cli).forEach((value,i) => {
-                    if (!value) return;
-                    sums[i] += value;
-                    const time = (i === 1 || i === 2) && cli.time ? ' ' + cli.time : '';
-                    txt += `${i === 0 ? 'Наличные' : methods[i]}${time}: ${money(value)}\n`;
-                });
-            });
-            const [cash, transfer, terminal, debt] = sums;
-            const expenses = state.expenses + (state.deliveryCash ? deliveries : 0);
-            const balance = state.startCash + cash - expenses;
-            txt += `\n──────────────\nЧеков: ${count}\nПродажи: ${money(sales)}\n`;
-            if (discounts) txt += `Скидки: ${money(discounts)}\n`;
-            txt += `💵 Наличные: ${money(cash)}\n📱 Переводы: ${money(transfer)}\n💳 Терминал: ${money(terminal)}\n📝 Долг: ${money(debt)}\n`;
-            txt += `Получено: ${money(cash + transfer + terminal)}\n`;
-            txt += `\n💸 Расходы из кассы: ${money(expenses)}\n`;
-            if (deliveries) txt += `Доставка: ${money(deliveries)}${state.deliveryCash ? '' : ' (не из кассы)'}\n`;
-            if (state.expenses) txt += `Прочие расходы: ${money(state.expenses)}\n`;
-            txt += `💰 Остаток наличных: ${money(balance)}`;
-            if (balance < 0) txt += '\n⚠️ Проверьте расходы: остаток отрицательный';
-            return txt;
+                main.push(clientText(cli, main.length + 1));
+                const parts = payments(cli);
+                cash += parts[0];
+                transfer += parts[1];
+                terminal += parts[2];
+                if (state.deliveryCash) {
+                    for (const item of cli.items) if (item.type === 'delivery') delivery += item.sum;
+                }
+            }
+            const expenses = state.expenses + delivery;
+            const fromStart = Math.max(0, expenses - cash);
+            const remaining = state.startCash - fromStart;
+            const lines = ['Касса: ' + amountText(remaining), ...main];
+            const costs = [];
+            if (delivery) costs.push('Доставка - ' + amountText(delivery));
+            if (state.expenses) costs.push((state.expenseName || 'Прочее') + ' - ' + amountText(state.expenses));
+            lines.push(costs.length ? 'Расход:\n' + costs.join('\n') : 'Расход: 0');
+            let totals = 'Нал: ' + amountText(Math.max(0, cash - expenses)) + '\nПеревод: ' + amountText(transfer);
+            if (terminal) totals += '\nТерминал: ' + amountText(terminal);
+            lines.push(totals);
+            if (berries.length) lines.push('По клубникам:\n\n' + berries.join('\n\n'));
+            if (fromStart) lines.push('Начальная касса: ' + amountText(state.startCash) +
+                '\nИтог за вычетом ' + amountText(fromStart) + ': ' + amountText(remaining));
+            return lines.join('\n\n');
         }
 
         function refreshReport() {
-            el('reportContent').textContent = generateReport();
+            const report = generateReport();
+            el('reportContent').textContent = report;
+            el('cashWarning').hidden = !report.startsWith('Касса: -');
         }
 
         function openReport() {
@@ -1190,6 +1301,7 @@
                 return;
             }
             el('expensesInput').value = state.expenses || '';
+            el('expenseName').value = state.expenseName || '';
             el('expensesInput').setCustomValidity('');
             el('deliveryCash').checked = state.deliveryCash;
             el('deliveryLabel').hidden = !state.clients.some(c => c.items.some(i => i.type === 'delivery'));
@@ -1198,7 +1310,10 @@
         }
 
         async function copyReport(text = el('reportContent').textContent) {
-            if (el('modalReport').style.display === 'flex' && !el('expensesInput').reportValidity()) return;
+            if (el('modalReport').style.display === 'flex') {
+                if (!el('expensesInput').reportValidity()) return;
+                if (!el('cashWarning').hidden) return alert(el('cashWarning').textContent);
+            }
             try {
                 await navigator.clipboard.writeText(text);
                 alert('Отчёт скопирован');
@@ -1209,9 +1324,10 @@
 
         function finishShift() {
             if (!el('expensesInput').reportValidity()) return;
+            if (!el('cashWarning').hidden) return alert(el('cashWarning').textContent);
             const report = el('reportContent').textContent;
-            if (!confirm('Закрыть смену и сохранить отчёт в истории?\n' + report.split('\n').at(-1))) return;
-            const next = {...state, startCash: null, started: '', expenses: 0, deliveryCash: true, activeClient: 0,
+            if (!confirm('Закрыть смену и сохранить отчёт в истории?')) return;
+            const next = {...state, startCash: null, started: '', expenses: 0, expenseName: '', deliveryCash: true, activeClient: 0,
                 clients: [{id: 1, name: 'Клиент 1', items: [], pay: 'Нал', time: '', discount: 0}],
                 history: [{date: dateTime(), report}, ...state.history]};
             if (persist('pos_state_v13', next)) location.reload();
