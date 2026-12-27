@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>🍓 STRAWBERRY POS</title>
     <style>
         :root {
@@ -215,16 +215,95 @@
             background: var(--bg-gradient); padding: 14px; border-radius: var(--radius-md); font-size: 13px;
             max-height: 45vh; overflow-y: auto; border: 1px solid var(--border-card); margin-bottom: 12px; line-height: 1.5;
         }
+        header { padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
+        .brand { font-size: 16px; gap: 4px; }
+        .header-tools { gap: 5px; }
+        .btn-icon { width: 44px; height: 44px; }
+        .workspace { padding: 10px 12px max(10px, env(safe-area-inset-bottom)); gap: 8px; overflow-y: auto; }
+        .receipt-card { padding: 12px; min-height: 305px; }
+        .receipt-header-row { padding-bottom: 8px; margin-bottom: 8px; }
+        .client-input { min-width: 0; width: auto; flex: 1; }
+        .client-input, .input-box, .select-box { font-size: 16px; color: var(--text-main); }
+        .pay-badge, .time-badge { min-height: 44px; padding: 6px 9px; white-space: nowrap; }
+        .mini-btn { width: 38px; height: 40px; font-size: 18px; }
+        .cart-item { padding: 8px; gap: 6px; }
+        .cart-item-info { min-width: 0; overflow-wrap: anywhere; }
+        .cart-item-controls { gap: 5px; }
+        .checkout-btn { background: #087c59; margin-top: 8px; }
+        .checkout-btn:disabled { opacity: .55; cursor: default; }
+        .catalog-container { height: clamp(210px, 36dvh, 360px); padding: 8px; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+        .product-tile { min-height: 92px; padding: 6px; overflow-wrap: anywhere; color: var(--text-main); }
+        .product-tile .price { font-size: 13px; }
+        .edit-prod-btn { width: 33px; height: 33px; top: 3px; right: 3px; font-size: 14px; }
+        .modal { max-height: 90dvh; overflow-y: auto; padding: 18px; }
+        .modal-title { gap: 8px; overflow-wrap: anywhere; }
+        .btn-action.primary, .client-tab.active { background: #b51c64; }
+        .report-box { font-size: 14px; overflow-wrap: anywhere; color: var(--text-main); max-height: 45dvh; }
+        .tools { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+        .tools button, .tools input { min-height: 43px; margin: 0; }
+        .tools input { min-width: 0; padding: 9px 12px; }
+        .tools button { width: auto; white-space: nowrap; padding: 9px 12px; }
+        .hint { font-size: 14px; color: var(--text-muted); margin: 4px 0 12px; }
+        [hidden] { display:none !important; }
+        .client-tab { max-width: 80%; }
+        .client-tab .client-name { overflow: hidden; text-overflow: ellipsis; }
+        .client-tab-add { flex-shrink: 0; }
+        .client-tab span { flex-shrink: 0; }
+        .client-tab .client-name { flex-shrink: 1; }
+        .modal .btn-icon { flex-shrink: 0; }
+        .report-box { font-family: inherit; line-height: 1.5; }
+        .report-box:focus { outline: 2px solid var(--primary); }
+        .product-tile .name { text-wrap: balance; }
+        .time-badge, .pay-badge { display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .pay-badge { color: #b51c64; }
+        [data-theme="dark"] .pay-badge { color: var(--primary); }
+        .btn-icon { flex-shrink: 0; }
+        .tools button { margin: 0; }
+        .client-tab.active { border-color:#b51c64; }
+        .catalog-container { align-content: start; }
+        .product-tile { height: auto; }
+        .tools button { margin: 0; }
+        @media (max-height: 680px) and (max-width:849px) {
+            .workspace { padding: 6px 8px; gap: 6px; }
+            .receipt-card { min-height: 245px; padding: 8px; }
+            .receipt-footer { margin-top: 5px; padding-top: 5px; }
+            .catalog-container { height: 190px; }
+            .cart-list > div:only-child { padding: 8px !important; }
+            .checkout-btn { padding: 11px; }
+            .product-tile { min-height: 78px; }
+            .receipt-header-row { padding-bottom: 5px; margin-bottom: 5px; }
+        }
+        .modal label { display: block; font-size: 14px; margin-bottom: 5px; }
+        .modal input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; accent-color: var(--primary); }
+        .client-tab { min-height: 44px; }
+        .client-tab-add { position: sticky; left: 0; background: var(--glass-card); z-index: 1; }
+        .client-tab span { padding: 5px; }
+        .btn-action.secondary { justify-content: center; }
+        .header-tools .btn-icon { font-size: 15px; }
+        @media (max-width: 360px) {
+            .brand { font-size: 13px; }
+            .header-tools { gap: 3px; }
+            .receipt-card { padding: 8px; }
+            .client-input { padding: 8px; }
+            .time-badge, .pay-badge { padding: 5px; font-size: 12px; }
+            .cart-item-controls { gap: 2px; }
+        }
+        @media (min-width: 850px) {
+            .workspace { max-width: 1050px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(0,1fr); gap: 12px; }
+            .clients-bar { grid-column: 1 / -1; }
+            .receipt-card { grid-row: 2 / 4; }
+            .catalog-container { height: auto; align-content: start; }
+        }
     </style>
 </head>
 <body data-theme="light">
 
     <header>
-        <div class="brand">🍓 STRAWBERRY POS</div>
+        <div class="brand">🍓 STRAWBERRY</div>
         <div class="header-tools">
             <div class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="Тема">🌙</div>
-            <div class="btn-icon" onclick="openReport()" title="Отчет смены">📊</div>
-            <div class="btn-icon" onclick="openSettings()" title="Настройки">⚙️</div>
+            <button class="btn-icon" style="width:auto;padding:0 12px;font-weight:700" onclick="openReport()">Отчёт</button>
+            <button class="btn-icon" onclick="openSettings()" aria-label="Настройки">⚙️</button>
         </div>
     </header>
 
@@ -248,8 +327,7 @@
 
             <div class="receipt-footer">
                 <div>
-                    <div class="total-label">Скидка: <span id="discountLabel" style="color:var(--accent-red)">0%</span></div>
-                    <button class="mini-btn" style="width:auto; padding:0 10px; font-size:11px; margin-top:3px; height: 24px;" onclick="openModal('modalDiscount')">🏷️ Изменить</button>
+                    <button class="pay-badge" onclick="openModal('modalDiscount')">Скидка <span id="discountLabel">0%</span></button>
                 </div>
                 <div style="text-align: right;">
                     <div class="total-label">ИТОГО К ОПЛАТЕ</div>
@@ -258,11 +336,16 @@
             </div>
 
             <button class="checkout-btn" onclick="finishAndNextClient()">
-                ✅ Оформить и следующий клиент ➡️
+                Сохранить чек →
             </button>
         </div>
 
         <!-- КАТАЛОГ -->
+        <div class="tools">
+            <input id="search" type="search" class="input-box" oninput="renderCatalog()" placeholder="Найти товар" aria-label="Найти товар">
+            <button class="btn-action secondary" onclick="editMode = !editMode; renderCatalog()" id="editMode">Изменить</button>
+            <button class="btn-action secondary" onclick="openModal('modalAddProduct')" aria-label="Добавить товар">＋</button>
+        </div>
         <div class="catalog-container" id="catalogGrid"></div>
     </div>
 
@@ -274,7 +357,10 @@
                 Укажите сумму наличных в кассе на начало смены для старта работы:
             </p>
             <input type="number" class="input-box" id="initStartCashInput" placeholder="Например: 10000" style="text-align: center; font-size: 18px; font-weight: 800;">
-            <button class="btn-action primary" onclick="confirmStartCashInit()">🚀 Начать работу</button>
+            <button class="btn-action primary" onclick="confirmStartCashInit()">Открыть смену</button>
+            <button class="btn-action secondary" id="importShift" hidden onclick="importShift()">Продолжить смену из старой версии</button>
+            <button class="btn-action secondary" style="margin-top:8px" onclick="openCatalog()">Каталог</button>
+            <button class="btn-action secondary" style="margin-top:8px" onclick="showHistory()">История смен</button>
         </div>
     </div>
 
@@ -296,6 +382,7 @@
             </div>
             
             <input type="number" class="input-box" id="weightInput" placeholder="Число...">
+            <div class="hint" id="weightTotal"></div>
             <button class="btn-action primary" onclick="confirmWeightItem()">Добавить в чек</button>
         </div>
     </div>
@@ -304,7 +391,7 @@
     <div class="overlay" id="modalTime">
         <div class="modal">
             <div class="modal-title">Время перевода/терминала <div class="btn-icon" style="width:32px; height:32px; font-size:12px;" onclick="closeModal('modalTime')">✕</div></div>
-            <input type="text" class="input-box" id="timeInput" placeholder="например: 14:35">
+            <input type="time" class="input-box" id="timeInput" placeholder="например: 14:35">
             <button class="btn-action primary" onclick="saveTime()">Сохранить время</button>
             <button class="btn-action secondary" style="margin-top:6px; justify-content:center; color:var(--text-muted);" onclick="clearTime()">Сбросить время</button>
         </div>
@@ -314,6 +401,7 @@
     <div class="overlay" id="modalEditItem">
         <div class="modal">
             <div class="modal-title"><span id="editItemTitle">Изменить товар</span> <div class="btn-icon" style="width:32px; height:32px; font-size:12px;" onclick="closeModal('modalEditItem')">✕</div></div>
+            <label id="editItemLabel" for="editItemInput"></label>
             <input type="number" class="input-box" id="editItemInput" placeholder="Новое значение...">
             <button class="btn-action primary" onclick="saveEditedItem()">Сохранить</button>
             <button class="btn-action secondary" style="color:var(--accent-red); margin-top:8px; justify-content:center; border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.03);" onclick="deleteEditedItem()">🗑️ Удалить позицию</button>
@@ -328,7 +416,7 @@
             <input type="number" class="input-box" id="newProdPrice" placeholder="Цена (₽)...">
             <select class="select-box" id="newProdType">
                 <option value="piece">Штучный</option>
-                <option value="weight">Весовой (в граммах)</option>
+                <option value="weight">Весовой (цена за кг)</option>
                 <option value="delivery">Произвольная доставка</option>
                 <option value="bouquet">Цветочный букет (с номером)</option>
             </select>
@@ -344,7 +432,7 @@
             <input type="number" class="input-box" id="editCatPrice" placeholder="Цена">
             <select class="select-box" id="editCatType">
                 <option value="piece">Штучный</option>
-                <option value="weight">Весовой (в граммах)</option>
+                <option value="weight">Весовой (цена за кг)</option>
                 <option value="delivery">Произвольная доставка</option>
                 <option value="bouquet">Цветочный букет (с номером)</option>
             </select>
@@ -361,6 +449,7 @@
             <button class="btn-action secondary" style="color:var(--primary)" onclick="setPay('Перевод')">📱 Перевод</button>
             <button class="btn-action secondary" style="color:#f59e0b" onclick="setPay('Терминал')">💳 Терминал</button>
             <button class="btn-action secondary" style="color:var(--accent-red)" onclick="setPay('Долг')">📝 В долг</button>
+            <button class="btn-action secondary" onclick="openSplit()">Смешанная оплата</button>
         </div>
     </div>
 
@@ -379,16 +468,34 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ОТЧЕТА И GEMINI -->
-    <div class="overlay" id="modalReport">
-        <div class="modal" style="max-width: 400px;">
-            <div class="modal-title">Отчет смены <div class="btn-icon" style="width:32px; height:32px; font-size:12px;" onclick="closeModal('modalReport')">✕</div></div>
-            <div class="report-box" id="reportContent"></div>
-            <button class="btn-action primary" onclick="copyReport()">📋 Скопировать отчет</button>
-            <button class="btn-action gemini" onclick="runGeminiAnalysis()">🤖 Анализ с Gemini AI</button>
+    <div class="overlay" id="modalSplit">
+        <div class="modal">
+            <div class="modal-title">Смешанная оплата <button class="btn-icon" onclick="closeModal('modalSplit')">✕</button></div>
+            <div id="parts"></div>
+            <div class="hint" id="difference"></div>
+            <button class="btn-action primary" onclick="saveSplit()">Сохранить оплату</button>
         </div>
     </div>
 
+    <div class="overlay" id="modalReport">
+        <div class="modal" style="max-width: 460px;">
+            <div class="modal-title">Отчёт смены <button class="btn-icon" onclick="closeModal('modalReport')">✕</button></div>
+            <label for="expensesInput">Прочие расходы из кассы, ₽</label>
+            <input type="number" class="input-box" id="expensesInput" placeholder="0" oninput="updateExpenses()">
+            <label id="deliveryLabel"><input type="checkbox" id="deliveryCash" onchange="state.deliveryCash = this.checked; saveData(); refreshReport()"> Доставку оплатили из кассы</label>
+            <div class="report-box" id="reportContent" tabindex="0"></div>
+            <button class="btn-action primary" onclick="copyReport()">Скопировать для WhatsApp</button>
+            <button class="btn-action secondary" style="margin-top:8px" onclick="finishShift()">Закрыть смену</button>
+            <button class="btn-action secondary" onclick="showHistory()">История смен</button>
+            <button class="btn-action gemini" onclick="runGeminiAnalysis()">Анализ с Gemini</button>
+        </div>
+    </div>
+    <div class="overlay" id="modalHistory">
+        <div class="modal" style="max-width:460px">
+            <div class="modal-title">История смен <button class="btn-icon" onclick="closeModal('modalHistory')">✕</button></div>
+            <div id="historyList"></div>
+        </div>
+    </div>
     <!-- МОДАЛКА РЕЗУЛЬТАТА АНАЛИЗА GEMINI -->
     <div class="overlay" id="modalGeminiResult">
         <div class="modal" style="max-width: 420px;">
@@ -404,17 +511,15 @@
             <div class="modal-title">Настройки <div class="btn-icon" style="width:32px; height:32px; font-size:12px;" onclick="closeModal('modalSettings')">✕</div></div>
             <div style="margin-bottom: 12px;">
                 <label style="font-size:12px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">Начальная касса (₽)</label>
-                <input type="number" class="input-box" id="startCashInput" placeholder="0" oninput="updateStartCash()">
-            </div>
-            <div style="margin-bottom: 12px;">
-                <label style="font-size:12px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">Дополнительные расходы (₽)</label>
-                <input type="number" class="input-box" id="expensesInput" placeholder="0" oninput="updateExpenses()">
+                <input type="number" class="input-box" id="startCashInput" placeholder="0">
             </div>
             <div style="margin-bottom: 12px;">
                 <label style="font-size:12px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">Google Gemini API Ключ</label>
                 <input type="password" class="input-box" id="apiKeyInput" placeholder="AIzaSy..." oninput="updateApiKey()">
             </div>
-            <button class="btn-action secondary" style="color:var(--accent-red); justify-content:center; border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.03);" onclick="resetAllData()">🚨 Сбросить смену и данные</button>
+            <button class="btn-action secondary" onclick="showHistory()">История смен</button>
+            <button class="btn-action secondary" onclick="closeModal('modalSettings'); openReport()">Расходы и закрытие смены</button>
+            <button class="btn-action primary" onclick="updateStartCash()">Сохранить начальную кассу</button>
         </div>
     </div>
 
@@ -436,12 +541,21 @@
         let state = {
             theme: 'light',
             startCash: null,
+            deliveryCash: true,
+            started: '',
+            history: [],
             expenses: 0,
             apiKey: '',
             activeClient: 0,
             clients: [{ id: 1, name: 'Клиент 1', items: [], pay: 'Нал', time: '', discount: 0 }]
         };
 
+        const el = id => document.getElementById(id);
+        const methods = ['Нал', 'Перевод', 'Терминал', 'Долг'];
+        const money = n => n.toLocaleString('ru-RU') + ' ₽';
+        const escapeText = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        const dateTime = () => new Date().toLocaleString('ru-RU');
+        let editMode = false;
         let activeProductForModal = null;
         let editingItemUid = null;
         let editingCatalogId = null;
@@ -449,38 +563,119 @@
         function init() {
             try {
                 const saved = localStorage.getItem('pos_state_v13');
-                if (saved) state = JSON.parse(saved);
+                if (saved) state = {...state, ...JSON.parse(saved)};
+                if (!Array.isArray(state.clients) || !state.clients[state.activeClient] ||
+                    !state.clients.every(c => Array.isArray(c.items))) throw Error();
                 const savedCat = localStorage.getItem('pos_cat_v13');
                 if (savedCat) catalog = JSON.parse(savedCat);
-            } catch(e) {}
-
+                else {
+                    const old = JSON.parse(localStorage.getItem('products') || '[]');
+                    if (old.length) {
+                        catalog = old.map((p, i) => ({
+                            id: i + 100, name: p.name, price: p.price, type: p.unit === 'шт' ? 'piece' : 'weight',
+                            icon: p.unit === 'шт' ? '📦' : '⚖️'
+                        })).concat(catalog.filter(p => p.type === 'delivery' || p.type === 'bouquet'));
+                        saveCatalog();
+                    }
+                }
+            } catch(e) {
+                alert('Не удалось прочитать данные. Не открывайте новую смену, пока не восстановите сохранённые данные.');
+                document.body.replaceChildren();
+                return;
+            }
             applyTheme();
             renderClientsBar();
             renderCatalog();
             renderActiveClient();
 
+            document.querySelectorAll('input[type=number]').forEach(input => {
+                input.inputMode = 'numeric';
+                input.min = 0;
+                input.step = 1;
+            });
+            el('weightInput').oninput = previewWeight;
+            for (const prefix of ['newProd', 'editCat']) el(prefix+'Type').onchange = () => priceField(prefix);
+            el('initStartCashInput').onkeydown = event => { if (event.key === 'Enter') confirmStartCashInit(); };
+            el('weightInput').onkeydown = event => { if (event.key === 'Enter') confirmWeightItem(); };
+            el('editItemInput').onkeydown = event => { if (event.key === 'Enter') saveEditedItem(); };
+            document.querySelectorAll('.overlay').forEach(overlay => {
+                overlay.onclick = event => {
+                    if (event.target === overlay && overlay.id !== 'modalStartCashInit') closeModal(overlay.id);
+                };
+            });
+            el('importShift').hidden = localStorage.getItem('shiftActive') !== 'true' || state.imported;
+            if (location.hash === '#history') showHistory();
+            if (location.hash === '#catalog') openCatalog();
+            if (['#history', '#catalog'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
             // Проверяем, введена ли начальная касса
-            if (state.startCash === null || state.startCash === undefined) {
+            if (state.startCash == null && !editMode) {
                 document.getElementById('modalStartCashInit').style.display = 'flex';
-                setTimeout(() => document.getElementById('initStartCashInput').focus(), 100);
+                if (el('modalHistory').style.display !== 'flex') el('initStartCashInput').focus();
             } else {
                 document.getElementById('modalStartCashInit').style.display = 'none';
             }
         }
 
-        function confirmStartCashInit() {
-            let val = parseInt(document.getElementById('initStartCashInput').value);
-            if (isNaN(val) || val < 0) {
-                alert('Пожалуйста, введите корректную сумму начальной кассы');
-                return;
-            }
-            state.startCash = val;
-            saveData();
-            document.getElementById('modalStartCashInit').style.display = 'none';
+        function openCatalog() {
+            closeModal('modalStartCashInit');
+            editMode = true;
+            renderCatalog();
         }
 
-        function saveData() { try { localStorage.setItem('pos_state_v13', JSON.stringify(state)); } catch(e) {} }
-        function saveCatalog() { try { localStorage.setItem('pos_cat_v13', JSON.stringify(catalog)); } catch(e) {} }
+        function importShift() {
+            const startCash = amount('initStartCashInput', true);
+            if (startCash === null) return;
+            let clients, expenses;
+            try {
+                clients = JSON.parse(localStorage.getItem('shiftClients') || '[]').map((c, i) => ({
+                    id: i + 1, name: c.name, discount: 0, pay: 'Смешанная', time: '',
+                    parts: [c.payment.cash, c.payment.transfer, c.payment.terminal, 0],
+                    items: c.items.map((item, j) => ({
+                        uid: j + 1, name: item.name + ' (' + item.amount + ')', icon: '📦',
+                        qty: 1, unit: '', type: 'legacy', price: item.sum, sum: item.sum
+                    }))
+                }));
+                expenses = JSON.parse(localStorage.getItem('shiftExpenses') || '[]').reduce((n,e) => n + e.sum, 0);
+                if (!clients.length || clients.some(c => !balanced(c) || c.parts.some(n => !Number.isSafeInteger(n) || n < 0))
+                    || !Number.isSafeInteger(expenses) || expenses < 0) throw Error();
+            } catch {
+                return alert('Не удалось перенести старые чеки. Исходные данные не изменены.');
+            }
+            if (!confirm('Перенести старую смену в новую кассу? Чеков: ' + clients.length)) return;
+            state = {...state, startCash, clients, expenses, activeClient: 0, imported: true, started: localStorage.getItem('shiftStart') || dateTime()};
+            if (saveData()) location.reload();
+        }
+
+        function amount(id, allowZero = false) {
+            const input = el(id);
+            const value = input.valueAsNumber;
+            if (input.validity.valid && Number.isSafeInteger(value) && value >= (allowZero ? 0 : 1)) return value;
+            alert(allowZero ? 'Введите целое число от 0' : 'Введите целое число больше нуля');
+            input.focus();
+            return null;
+        }
+
+        function confirmStartCashInit() {
+            const val = amount('initStartCashInput', true);
+            if (val === null) return;
+            state.startCash = val;
+            state.started = dateTime();
+            if (saveData()) closeModal('modalStartCashInit');
+            else state.startCash = null;
+        }
+
+        function persist(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (e) {
+                alert('Не удалось сохранить данные. Не закрывайте страницу. Проверьте доступ к хранилищу и свободное место.');
+                return false;
+            }
+        }
+
+        function saveData() { return persist('pos_state_v13', state); }
+        function saveCatalog() { return persist('pos_cat_v13', catalog); }
 
         function applyTheme() {
             document.body.setAttribute('data-theme', state.theme);
@@ -493,24 +688,42 @@
         }
 
         function openModal(id) { 
+            if (id === 'modalAddProduct') {
+                el('newProdType').value = 'piece';
+                el('newProdPrice').value = '';
+                el('newProdName').value = '';
+                priceField('newProd');
+            }
             if(id === 'modalSettings') {
                 document.getElementById('startCashInput').value = state.startCash !== null ? state.startCash : '';
-                document.getElementById('expensesInput').value = state.expenses || '';
+
                 document.getElementById('apiKeyInput').value = state.apiKey || '';
             }
-            document.getElementById(id).style.display = 'flex'; 
+            el(id).style.display = 'flex';
+            el(id).querySelector('.modal').scrollTop = 0;
         }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
         function openSettings() { openModal('modalSettings'); }
 
         function updateStartCash() {
-            state.startCash = parseInt(document.getElementById('startCashInput').value) || 0;
-            saveData();
+            const value = amount('startCashInput', true);
+            if (value === null) return;
+            state.startCash = value;
+            if (saveData()) closeModal('modalSettings');
         }
 
         function updateExpenses() {
-            state.expenses = parseInt(document.getElementById('expensesInput').value) || 0;
+            const input = el('expensesInput');
+            const value = input.value === '' && !input.validity.badInput ? 0 : input.valueAsNumber;
+            if (!Number.isSafeInteger(value) || value < 0) {
+                input.setCustomValidity('Введите целую сумму от 0');
+                el('reportContent').textContent = 'Проверьте сумму расходов';
+                return;
+            }
+            input.setCustomValidity('');
+            state.expenses = value;
             saveData();
+            refreshReport();
         }
 
         function updateApiKey() {
@@ -521,39 +734,53 @@
         // КЛИЕНТЫ
         function renderClientsBar() {
             const bar = document.getElementById('clientsBar');
-            bar.innerHTML = '';
+            bar.innerHTML = '<button class="client-tab client-tab-add" onclick="addNewClient()">+ Клиент</button>';
             state.clients.forEach((cli, idx) => {
                 bar.innerHTML += `
                     <div class="client-tab ${idx === state.activeClient ? 'active' : ''}" onclick="switchClient(${idx})">
-                        ${cli.name || ('Клиент ' + (idx+1))} 
+                        <span class="client-name">${escapeText(cli.name || ('Клиент ' + (idx+1)))}</span>
                         ${state.clients.length > 1 ? `<span onclick="event.stopPropagation(); removeClient(${idx})" style="opacity:0.7; margin-left:4px; font-size:13px;">✕</span>` : ''}
                     </div>
                 `;
             });
-            bar.innerHTML += `<button class="client-tab client-tab-add" onclick="addNewClient()">+ Клиент</button>`;
+            const active = bar.querySelector('.active');
+            if (active) bar.scrollLeft = Math.max(0, active.offsetLeft - bar.offsetLeft - 110);
         }
 
         function addNewClient() {
-            let nextNum = state.clients.length + 1;
-            state.clients.push({ id: Date.now(), name: `Клиент ${nextNum}`, items: [], pay: 'Нал', time: '', discount: 0 });
-            state.activeClient = state.clients.length - 1;
-            saveData(); renderClientsBar(); renderActiveClient();
+            let idx = state.clients.findIndex(c => !c.items.length);
+            if (idx === -1) {
+                let nextNum = state.clients.length + 1;
+                while (state.clients.some(c => c.name === 'Клиент ' + nextNum)) nextNum++;
+                idx = state.clients.push({ id: Date.now(), name: 'Клиент ' + nextNum, items: [], pay: 'Нал', time: '', discount: 0 }) - 1;
+            }
+            switchClient(idx);
         }
 
         function finishAndNextClient() {
-            let nextNum = state.clients.length + 1;
-            state.clients.push({ id: Date.now(), name: `Клиент ${nextNum}`, items: [], pay: 'Нал', time: '', discount: 0 });
-            state.activeClient = state.clients.length - 1;
+            const cli = getCurClient();
+            if (!cli.items.length) return;
+            if (!balanced(cli)) return openSplit();
+            editMode = false;
+            addNewClient();
+            el('search').value = '';
+            renderCatalog();
+            el('catalogGrid').scrollTop = 0;
+            document.querySelector('.workspace').scrollTop = 0;
+        }
+
+        function switchClient(idx) {
+            state.activeClient = idx;
             saveData(); renderClientsBar(); renderActiveClient();
         }
 
-        function switchClient(idx) { state.activeClient = idx; renderClientsBar(); renderActiveClient(); }
-
         function removeClient(idx) {
-            if(state.clients.length <= 1) return;
+            if (state.clients.length <= 1) return;
+            const cli = state.clients[idx];
+            if (cli.items.length && !confirm('Удалить чек «' + cli.name + '» на ' + money(total(cli)) + '?')) return;
             state.clients.splice(idx, 1);
-            if(state.activeClient >= state.clients.length) state.activeClient = state.clients.length - 1;
-            saveData(); renderClientsBar(); renderActiveClient();
+            if (idx < state.activeClient) state.activeClient--;
+            switchClient(Math.min(state.activeClient, state.clients.length - 1));
         }
 
         function getCurClient() { return state.clients[state.activeClient]; }
@@ -564,7 +791,7 @@
         }
 
         function saveTime() {
-            let val = document.getElementById('timeInput').value.trim();
+            let val = el('timeInput').value;
             getCurClient().time = val;
             saveData(); renderActiveClient(); closeModal('modalTime');
         }
@@ -578,23 +805,22 @@
         function renderCatalog() {
             const grid = document.getElementById('catalogGrid');
             grid.innerHTML = '';
+            const query = el('search').value.trim().toLowerCase();
+            el('editMode').textContent = editMode ? 'Готово' : 'Изменить';
+            if (!editMode && state.startCash == null) openModal('modalStartCashInit');
             catalog.forEach(item => {
+                if (!item.name.toLowerCase().includes(query)) return;
                 let priceSub = (item.type === 'delivery' || item.type === 'bouquet') ? 'Ввод ₽' : (item.type === 'weight' ? `${item.price}₽/кг` : `${item.price}₽`);
                 grid.innerHTML += `
-                    <div class="product-tile" onclick="handleCatalogClick(${item.id})">
-                        <div class="edit-prod-btn" onclick="openEditCatalogModal(${item.id}, event)" title="Настройки">✏️</div>
-                        <div class="icon">${item.icon || '📦'}</div>
-                        <div class="name">${item.name}</div>
+                    <button class="product-tile" onclick="${editMode ? `openEditCatalogModal(${item.id},event)` : `handleCatalogClick(${item.id})`}">
+                        ${editMode ? '<span class="edit-prod-btn">✏️</span>' : ''}
+                        <div class="icon">${escapeText(item.icon || '📦')}</div>
+                        <div class="name">${escapeText(item.name)}</div>
                         <div class="price">${priceSub}</div>
-                    </div>
+                    </button>
                 `;
             });
-            grid.innerHTML += `
-                <div class="product-tile add-tile" onclick="openModal('modalAddProduct')">
-                    <div class="icon">➕</div>
-                    <div class="name">Новый товар</div>
-                </div>
-            `;
+            if (!grid.children.length) grid.textContent = 'Нет товаров';
         }
 
         function openEditCatalogModal(id, event) {
@@ -604,18 +830,28 @@
             editingCatalogId = id;
             document.getElementById('editCatName').value = item.name;
             document.getElementById('editCatPrice').value = item.price;
-            document.getElementById('editCatType').value = item.type;
+            el('editCatType').value = item.type;
+            priceField('editCat');
             openModal('modalEditCatalog');
+        }
+
+        function priceField(prefix) {
+            const type = el(prefix+'Type').value;
+            const input = el(prefix+'Price');
+            input.hidden = ['delivery', 'bouquet'].includes(type);
+            input.placeholder = type === 'weight' ? 'Цена за кг, ₽' : 'Цена за штуку, ₽';
         }
 
         function saveCatalogEdits() {
             let item = catalog.find(x => x.id === editingCatalogId);
             if(item) {
-                item.name = document.getElementById('editCatName').value || item.name;
-                item.price = parseInt(document.getElementById('editCatPrice').value) || 0;
-                let newType = document.getElementById('editCatType').value;
+                const newType = el('editCatType').value;
+                const price = el('editCatPrice').hidden ? 0 : amount('editCatPrice');
+                if (price === null) return;
+                item.name = el('editCatName').value.trim() || item.name;
+                item.price = price;
+                if (newType !== item.type) item.icon = newType === 'weight' ? '⚖️' : (newType === 'delivery' ? '🚗' : (newType === 'bouquet' ? '💐' : '📦'));
                 item.type = newType;
-                item.icon = newType === 'weight' ? '⚖️' : (newType === 'delivery' ? '🚗' : (newType === 'bouquet' ? '💐' : '📦'));
                 saveCatalog(); renderCatalog(); closeModal('modalEditCatalog');
             }
         }
@@ -629,7 +865,8 @@
 
         function saveNewProduct() {
             let name = document.getElementById('newProdName').value.trim();
-            let price = parseInt(document.getElementById('newProdPrice').value) || 0;
+            let price = el('newProdPrice').hidden ? 0 : amount('newProdPrice');
+            if (price === null) return;
             let type = document.getElementById('newProdType').value;
             if(!name) return alert('Введите название');
 
@@ -642,7 +879,10 @@
             });
             saveCatalog(); renderCatalog(); closeModal('modalAddProduct');
             document.getElementById('newProdName').value = '';
-            document.getElementById('newProdPrice').value = '';
+            el('newProdPrice').value = '';
+            el('search').value = '';
+            renderCatalog();
+            el('catalogGrid').scrollTop = el('catalogGrid').scrollHeight;
         }
 
         function handleCatalogClick(id) {
@@ -650,8 +890,10 @@
             if(!item) return;
             const cli = getCurClient();
 
+            if (state.startCash == null) return;
+            if (['piece', 'weight'].includes(item.type) && !(item.price > 0)) return alert('Укажите цену в каталоге');
             if (item.type === 'piece') {
-                let existing = cli.items.find(i => i.catalogId === item.id && i.type === 'piece');
+                let existing = cli.items.find(i => i.catalogId === item.id && i.type === 'piece' && i.price === item.price && i.name === item.name);
                 if (existing) {
                     existing.qty += 1;
                     existing.sum = existing.qty * existing.price;
@@ -669,6 +911,8 @@
                 document.getElementById('weightInput').value = '';
                 document.getElementById('weightPresetsContainer').style.display = item.type === 'weight' ? 'grid' : 'none';
                 
+                el('weightInput').placeholder = item.type === 'weight' ? 'Вес в граммах' : 'Сумма, ₽';
+                previewWeight();
                 openModal('modalWeight');
                 setTimeout(() => {
                     if(isBouquet) {
@@ -680,27 +924,34 @@
             }
         }
 
-        function selectWeightPreset(grams) { document.getElementById('weightInput').value = grams; }
+        function selectWeightPreset(grams) {
+            el('weightInput').value = grams;
+            previewWeight();
+        }
+
+        function weightSum(grams, price) { return Math.round(grams * price / 1000); }
+
+        function previewWeight() {
+            const item = activeProductForModal;
+            const grams = el('weightInput').valueAsNumber;
+            el('weightTotal').textContent = item.type === 'weight'
+                ? money(item.price) + '/кг' + (grams > 0 ? ' · ' + money(weightSum(grams, item.price)) : '') : '';
+        }
 
         function confirmWeightItem() {
-            const val = parseInt(document.getElementById('weightInput').value) || 0;
-            if(!activeProductForModal) return;
-            const cli = getCurClient();
-
-            if (activeProductForModal.type === 'weight') {
-                if(val <= 0) return;
-                let sum = Math.round((val / 1000) * activeProductForModal.price);
-                cli.items.push({ uid: Date.now() + Math.random(), catalogId: activeProductForModal.id, icon: activeProductForModal.icon, name: activeProductForModal.name, qty: val, unit: 'г', price: activeProductForModal.price, sum: sum, type: 'weight' });
-            } else if (activeProductForModal.type === 'delivery') {
-                if(val <= 0) return;
-                cli.items.push({ uid: Date.now() + Math.random(), catalogId: activeProductForModal.id, icon: activeProductForModal.icon, name: activeProductForModal.name, qty: 1, unit: '', price: val, sum: val, type: 'delivery' });
-            } else if (activeProductForModal.type === 'bouquet') {
-                let bNum = document.getElementById('bouquetNumInput').value.trim();
-                if(!bNum || val <= 0) return alert('Введите номер букета и цену');
-                let fullName = `${activeProductForModal.name} (${bNum})`;
-                cli.items.push({ uid: Date.now() + Math.random(), catalogId: activeProductForModal.id, icon: activeProductForModal.icon, name: fullName, qty: 1, unit: '', price: val, sum: val, type: 'bouquet' });
-            }
-
+            const item = activeProductForModal;
+            const val = amount('weightInput');
+            if (val === null || !item || state.startCash == null) return;
+            const weight = item.type === 'weight';
+            const number = el('bouquetNumInput').value.trim();
+            if (item.type === 'bouquet' && !number) return alert('Введите номер букета');
+            const sum = weight ? weightSum(val, item.price) : val;
+            if (!sum) return alert('Сумма меньше 1 ₽. Проверьте вес и цену.');
+            getCurClient().items.push({
+                uid: Date.now() + Math.random(), catalogId: item.id, icon: item.icon,
+                name: item.type === 'bouquet' ? item.name + ' (' + number + ')' : item.name,
+                qty: weight ? val : 1, unit: weight ? 'г' : '', price: weight ? item.price : val, sum, type: item.type
+            });
             saveData(); renderActiveClient(); closeModal('modalWeight');
         }
 
@@ -728,24 +979,26 @@
             if(!item) return;
             editingItemUid = uid;
             document.getElementById('editItemTitle').innerText = `Изменить: ${item.name}`;
-            document.getElementById('editItemInput').value = (item.type === 'piece') ? item.qty : item.sum;
+            el('editItemLabel').textContent = item.type === 'weight' ? 'Вес, г' : item.type === 'piece' ? 'Количество, шт' : 'Сумма, ₽';
+            el('editItemInput').value = item.unit ? item.qty : item.sum;
             openModal('modalEditItem');
             setTimeout(() => document.getElementById('editItemInput').focus(), 100);
         }
 
         function saveEditedItem() {
-            const val = parseInt(document.getElementById('editItemInput').value) || 0;
-            if(val <= 0) { deleteEditedItem(); return; }
+            const val = amount('editItemInput');
+            if (val === null) return;
             const cli = getCurClient();
             let item = cli.items.find(i => i.uid === editingItemUid);
             if(item) {
                 if(item.type === 'weight') {
+                    if (!weightSum(val, item.price)) return alert('Сумма меньше 1 ₽');
                     item.qty = val;
-                    item.sum = Math.round((val / 1000) * item.price);
+                    item.sum = weightSum(val, item.price);
                 } else if(item.type === 'piece') {
                     item.qty = val;
                     item.sum = val * item.price;
-                } else if(item.type === 'delivery' || item.type === 'bouquet') {
+                } else if(item.type === 'delivery' || item.type === 'bouquet' || item.type === 'legacy') {
                     item.sum = val;
                     item.price = val;
                 }
@@ -762,7 +1015,18 @@
         function renderActiveClient() {
             const cli = getCurClient();
             document.getElementById('clientNameInput').value = cli.name || '';
-            document.getElementById('payBadge').innerText = `💵 ${cli.pay}`;
+            el('payBadge').textContent = cli.pay === 'Нал' ? 'Наличные' : cli.pay;
+            el('timeBadge').style.display = ['Перевод','Терминал'].includes(cli.pay) || cli.parts?.[1] || cli.parts?.[2] ? '' : 'none';
+            el('timeInput').value = cli.time || '';
+            document.querySelector('.checkout-btn').disabled = !cli.items.length;
+            if (!cli.items.length && cli.parts) {
+                delete cli.parts;
+                cli.pay = 'Нал';
+                cli.time = '';
+                el('payBadge').textContent = 'Наличные';
+                el('timeBadge').style.display = 'none';
+                saveData();
+            }
             
             const timeBadge = document.getElementById('timeBadge');
             if(cli.time) {
@@ -779,26 +1043,26 @@
 
             const list = document.getElementById('cartList');
             list.innerHTML = '';
-            let rawSum = 0;
+
 
             if(!cli.items || cli.items.length === 0) {
                 list.innerHTML = `<div style="text-align:center; padding:40px 0; color:var(--text-muted); font-size:14px; font-weight:600;">Добавьте товары из каталога 👇</div>`;
             } else {
                 cli.items.forEach(it => {
-                    rawSum += it.sum;
+
                     let controls = it.type === 'piece' ? `
                         <button class="mini-btn ${it.qty === 1 ? 'del' : ''}" onclick="changeQty(${it.uid}, -1, event)">${it.qty === 1 ? '✕' : '-'}</button>
                         <span style="font-size:14px; font-weight:800; min-width:20px; text-align:center;">${it.qty}</span>
                         <button class="mini-btn" onclick="changeQty(${it.uid}, 1, event)">+</button>
                     ` : `
-                        <span style="font-size:13px; font-weight:700; margin-right:4px;">${it.qty ? it.qty + it.unit : ''}</span>
+                        <span style="font-size:13px; font-weight:700; margin-right:4px;">${it.unit ? it.qty + it.unit : ''}</span>
                         <button class="mini-btn del" onclick="changeQty(${it.uid}, -1, event)">✕</button>
                     `;
 
                     list.innerHTML += `
                         <div class="cart-item" onclick="openEditItemModal(${it.uid})">
                             <div class="cart-item-info">
-                                <h5>${it.icon} ${it.name}</h5>
+                                <h5>${escapeText(it.icon)} ${escapeText(it.name)}</h5>
                                 <span>${it.sum.toLocaleString('ru-RU')} ₽</span>
                             </div>
                             <div class="cart-item-controls" onclick="event.stopPropagation()">${controls}</div>
@@ -807,12 +1071,16 @@
                 });
             }
 
-            let finalSum = Math.round(rawSum * (1 - cli.discount / 100));
+            const finalSum = total(cli);
+            el('payBadge').textContent += balanced(cli) ? '' : ' ⚠️';
             document.getElementById('totalSum').innerText = `${finalSum.toLocaleString('ru-RU')} ₽`;
         }
 
         function setPay(method) { 
-            getCurClient().pay = method; 
+            const cli = getCurClient();
+            if (cli.pay !== method) cli.time = '';
+            cli.pay = method;
+            delete cli.parts;
             saveData(); renderActiveClient(); closeModal('modalPay'); 
             if(method === 'Перевод' || method === 'Терминал') {
                 document.getElementById('timeInput').value = getCurClient().time || '';
@@ -822,104 +1090,182 @@
         
         function setDiscount(val) { getCurClient().discount = val; saveData(); renderActiveClient(); closeModal('modalDiscount'); }
 
-        function resetAllData() {
-            if(confirm('Сбросить смену и данные?')) {
-                localStorage.clear();
-                location.reload();
-            }
+        function total(cli) {
+            const raw = cli.items.reduce((sum, item) => sum + item.sum, 0);
+            return Math.round(raw * (100 - cli.discount) / 100);
         }
 
-        function generateReport() {
-            let txt = `🍓ОТЧЕТ ПО СМЕНЕ🍓\n`;
-            
-            let totalCash = 0;
-            let totalCard = 0;
-            let totalDeliveryExpenses = 0;
+        function payments(cli) {
+            return cli.parts || methods.map(method => method === cli.pay ? total(cli) : 0);
+        }
 
+        function balanced(cli) {
+            return payments(cli).reduce((a,b) => a+b, 0) === total(cli);
+        }
+
+        function openSplit() {
+            const cli = getCurClient();
+            if (!cli.items.length) return alert('Сначала добавьте товары');
+            const parts = cli.parts || [];
+            el('parts').innerHTML = methods.map((method, i) => `
+                <label for="part${i}">${i === 0 ? 'Наличные' : method}, ₽</label>
+                <input class="input-box" type="number" inputmode="numeric" min="0" id="part${i}" value="${parts[i] || ''}" placeholder="0" oninput="showDifference()">
+            `).join('');
+            showDifference();
+            closeModal('modalPay');
+            openModal('modalSplit');
+        }
+
+        function showDifference() {
+            const sum = total(getCurClient());
+            const left = sum - methods.reduce((acc, _, i) => acc + Number(el('part'+i).value), 0);
+            el('difference').textContent = 'Чек: ' + money(sum) + ' · ' + (left ? (left > 0 ? 'Не хватает: ' : 'Лишние: ') + money(Math.abs(left)) : 'Сумма совпадает');
+            return left;
+        }
+
+        function saveSplit() {
+            const parts = methods.map((_, i) => Number(el('part'+i).value));
+            if (parts.some((n,i) => !Number.isSafeInteger(n) || n < 0 || !el('part'+i).validity.valid)) return alert('Укажите целые суммы от 0');
+            if (showDifference() !== 0) return alert(el('difference').textContent);
+            const cli = getCurClient();
+            cli.parts = parts;
+            cli.pay = 'Смешанная';
+            if (!parts[1] && !parts[2]) cli.time = '';
+            saveData(); renderActiveClient(); closeModal('modalSplit');
+        }
+
+        function generateReport(end = dateTime()) {
+            const sums = [0,0,0,0];
+            let deliveries = 0, sales = 0, discounts = 0, count = 0;
+            let txt = '🍓 ОТЧЁТ ПО СМЕНЕ 🍓\n' + (state.started ? state.started + ' — ' : '') + end;
+            txt += `\n🏦 Начальная касса: ${money(state.startCash)}\n`;
             state.clients.forEach((cli, idx) => {
-                if(!cli.items || cli.items.length === 0) return;
-                
-                txt += `\n👤 ${cli.name || ('Клиент ' + (idx+1))}\n`;
-                let sub = 0;
-
-                cli.items.forEach(it => {
-                    let desc = it.qty ? `(${it.qty}${it.unit})` : '';
-                    txt += `• ${it.name} ${desc} — ${it.sum} руб\n`;
-                    sub += it.sum;
-                    if(it.type === 'delivery') {
-                        totalDeliveryExpenses += it.sum;
-                    }
+                if (!cli.items.length) return;
+                count++;
+                txt += `\n👤 ${cli.name.trim() || ('Клиент ' + (idx+1))}\n`;
+                const final = total(cli);
+                let raw = 0;
+                for (const item of cli.items) {
+                    const qty = item.unit ? ' (' + item.qty + ' ' + item.unit + ')' : '';
+                    txt += `• ${item.name}${qty} — ${money(item.sum)}\n`;
+                    raw += item.sum;
+                    if (item.type === 'delivery') deliveries += item.sum;
+                }
+                sales += final;
+                discounts += raw - final;
+                if (cli.discount) txt += `Скидка: ${cli.discount}% (−${money(raw - final)})\n`;
+                txt += `Итого: ${money(final)}\n`;
+                payments(cli).forEach((value,i) => {
+                    if (!value) return;
+                    sums[i] += value;
+                    const time = (i === 1 || i === 2) && cli.time ? ' ' + cli.time : '';
+                    txt += `${i === 0 ? 'Наличные' : methods[i]}${time}: ${money(value)}\n`;
                 });
-
-                let final = Math.round(sub * (1 - cli.discount / 100));
-
-                if(cli.discount > 0) {
-                    txt += `Скидка: ${cli.discount}%\n`;
-                }
-
-                if(cli.pay === 'Нал') {
-                    totalCash += final;
-                    txt += `💳 Оплата: Наличные (${final} руб)\n`;
-                } else if(cli.pay === 'Перевод') {
-                    totalCard += final;
-                    txt += `💳 Оплата: Перевод${cli.time ? ' ' + cli.time : ''} (${final} руб)\n`;
-                } else if(cli.pay === 'Терминал') {
-                    totalCard += final;
-                    txt += `💳 Оплата: Терминал${cli.time ? ' ' + cli.time : ''} (${final} руб)\n`;
-                } else {
-                    totalCard += final;
-                    txt += `💳 Оплата: ${cli.pay} (${final} руб)\n`;
-                }
             });
-
-            let totalExpenses = state.expenses + totalDeliveryExpenses;
-            let netCash = totalCash - totalDeliveryExpenses;
-            let totalRevenue = totalCash + totalCard;
-            let startCashVal = state.startCash !== null ? state.startCash : 0;
-
-            txt += `\n-------------------\n`;
-            if (totalExpenses > 0) {
-                txt += `💸 Расходы: ${totalExpenses} руб`;
-                if (totalDeliveryExpenses > 0 && state.expenses > 0) {
-                    txt += ` (доставки: ${totalDeliveryExpenses} + прочее: ${state.expenses})`;
-                } else if (totalDeliveryExpenses > 0) {
-                    txt += ` (в т.ч. доставки: ${totalDeliveryExpenses} руб)`;
-                }
-                txt += `\n`;
-            } else {
-                txt += `💸 Расходы: 0 руб\n`;
-            }
-
-            txt += `💵 Наличные: ${netCash} руб${totalDeliveryExpenses > 0 ? ` (за минусом доставок: -${totalDeliveryExpenses})` : ''}\n`;
-            txt += `🏦 Начальная касса: ${startCashVal} руб\n`;
-            txt += `📱 Переводы/Терминал: ${totalCard} руб\n`;
-            txt += `💰 ИТОГО КАССА: ${(totalRevenue - totalExpenses) + startCashVal} руб`;
-
+            const [cash, transfer, terminal, debt] = sums;
+            const expenses = state.expenses + (state.deliveryCash ? deliveries : 0);
+            const balance = state.startCash + cash - expenses;
+            txt += `\n──────────────\nЧеков: ${count}\nПродажи: ${money(sales)}\n`;
+            if (discounts) txt += `Скидки: ${money(discounts)}\n`;
+            txt += `💵 Наличные: ${money(cash)}\n📱 Переводы: ${money(transfer)}\n💳 Терминал: ${money(terminal)}\n📝 Долг: ${money(debt)}\n`;
+            txt += `Получено: ${money(cash + transfer + terminal)}\n`;
+            txt += `\n💸 Расходы из кассы: ${money(expenses)}\n`;
+            if (deliveries) txt += `Доставка: ${money(deliveries)}${state.deliveryCash ? '' : ' (не из кассы)'}\n`;
+            if (state.expenses) txt += `Прочие расходы: ${money(state.expenses)}\n`;
+            txt += `💰 Остаток наличных: ${money(balance)}`;
+            if (balance < 0) txt += '\n⚠️ Проверьте расходы: остаток отрицательный';
             return txt;
         }
 
+        function refreshReport() {
+            el('reportContent').textContent = generateReport();
+        }
+
         function openReport() {
-            document.getElementById('reportContent').innerText = generateReport();
+            if (state.startCash == null) return;
+            const mismatch = state.clients.findIndex(c => c.items.length && !balanced(c));
+            if (mismatch !== -1) {
+                switchClient(mismatch);
+                openSplit();
+                return;
+            }
+            el('expensesInput').value = state.expenses || '';
+            el('expensesInput').setCustomValidity('');
+            el('deliveryCash').checked = state.deliveryCash;
+            el('deliveryLabel').hidden = !state.clients.some(c => c.items.some(i => i.type === 'delivery'));
+            refreshReport();
             openModal('modalReport');
         }
 
-        function copyReport() {
-            navigator.clipboard.writeText(generateReport()).then(() => alert('Отчет скопирован!'));
+        async function copyReport(text = el('reportContent').textContent) {
+            if (el('modalReport').style.display === 'flex' && !el('expensesInput').reportValidity()) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('Отчёт скопирован');
+            } catch (e) {
+                alert('Не удалось скопировать автоматически. Выделите текст отчёта вручную.');
+            }
+        }
+
+        function finishShift() {
+            if (!el('expensesInput').reportValidity()) return;
+            const report = el('reportContent').textContent;
+            if (!confirm('Закрыть смену и сохранить отчёт в истории?\n' + report.split('\n').at(-1))) return;
+            const next = {...state, startCash: null, started: '', expenses: 0, deliveryCash: true, activeClient: 0,
+                clients: [{id: 1, name: 'Клиент 1', items: [], pay: 'Нал', time: '', discount: 0}],
+                history: [{date: dateTime(), report}, ...state.history]};
+            if (persist('pos_state_v13', next)) location.reload();
+        }
+
+        function showHistory() {
+            closeModal('modalSettings');
+            closeModal('modalReport');
+            const list = el('historyList');
+            const entries = [...state.history];
+            try {
+                const old = JSON.parse(localStorage.getItem('history') || '[]');
+                for (const shift of old.reverse()) {
+                    let report = 'Архив старой версии · ' + shift.date + '\n';
+                    for (const c of shift.clients) {
+                        report += '\n' + c.name + '\n';
+                        for (const item of c.items) report += item.name + ' ' + item.amount + ' — ' + money(item.sum) + '\n';
+                        report += 'Наличные: ' + money(c.payment.cash) + ' · Перевод: ' + money(c.payment.transfer) + ' · Терминал: ' + money(c.payment.terminal) + '\n';
+                    }
+                    report += '\nПродажи: ' + money(shift.sales) + '\nНаличные: ' + money(shift.cash) + '\nПереводы: ' + money(shift.transfer) + '\nТерминал: ' + money(shift.terminal);
+                    report += '\nРасходы: ' + money(shift.expenseTotal);
+                    for (const e of shift.expenses) report += '\n' + e.name + ' — ' + money(e.sum);
+                    report += '\nНаличные за смену без начальной кассы: ' + money(shift.finalCash);
+                    entries.push({date: shift.date + ' · архив', report});
+                }
+            } catch { alert('Не удалось прочитать старый архив. Новые отчёты доступны.'); }
+            list.textContent = entries.length ? '' : 'Закрытых смен пока нет';
+            for (const entry of entries) {
+                const details = document.createElement('details');
+                details.innerHTML = '<summary class="btn-action secondary"></summary><div class="report-box"></div><button class="btn-action secondary">Скопировать отчёт</button>';
+                details.querySelector('summary').textContent = entry.date;
+                details.querySelector('div').textContent = entry.report;
+                details.querySelector('button').onclick = () => copyReport(entry.report);
+                list.append(details);
+            }
+            openModal('modalHistory');
         }
 
         async function runGeminiAnalysis() {
+            if (!el('expensesInput').reportValidity()) return;
             const apiKey = state.apiKey;
             if (!apiKey) {
                 alert("Пожалуйста, укажите ваш Gemini API ключ в настройках (⚙️), чтобы запускать анализ прямо в приложении.");
+                closeModal('modalReport');
                 openSettings();
                 return;
             }
 
+            if (!confirm('Отправить отчёт с данными клиентов в Gemini?')) return;
             closeModal('modalReport');
             openModal('modalGeminiResult');
             document.getElementById('geminiOutputText').innerText = "⏳ Отправка отчета в Gemini и анализ данных...";
 
-            const reportText = generateReport();
+            const reportText = el('reportContent').textContent;
             const prompt = `Проанализируй этот отчет по кассе смены, выдели, что больше предпочитают по оплате, какие товары больше всего покупают, и дай краткие полезные рекомендации для бизнеса:\n\n` + reportText;
 
             const models = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
@@ -960,10 +1306,7 @@
             }
 
             if (!success) {
-                document.getElementById('geminiOutputText').innerText = "❌ Ошибка лимитов API (Quota Exceeded).\n\n" + 
-                    "Бесплатный ключ Gemini исчерпал лимит запросов на сегодня или минуту.\n" +
-                    "Подробности: " + lastErrorMsg + "\n\n" +
-                    "Подождите пару минут или создайте новый ключ в Google AI Studio.";
+                el('geminiOutputText').textContent = 'Не удалось получить анализ. Проверьте соединение и настройки Gemini.\n' + lastErrorMsg.replaceAll(apiKey, '***');
             }
         }
 
@@ -971,3 +1314,4 @@
     </script>
 </body>
 </html>
+
