@@ -107,3 +107,16 @@ expect('(Перевод 2.150 02:35 перевод 450 02:36)', 'Цветочн�
     'Нал: 750', 'Перевод: 3.210', 'По клубникам:', 'Ящик клубники - 2', '(Нал 5.000 перевод 2.000 00:40)');
 assert.match(report(), /По клубникам:\n\nКлиент: 1\n/);
 console.log('Report checks passed');
+assert.equal(check("iconFor('Ст.голубика в шк', 'piece')"), '🫐');
+assert.equal(check("iconFor('Фруктовая корзина', 'custom')"), '🧺');
+assert.equal(check("iconFor('Роза красная', 'piece')"), '🌹');
+assert.equal(check("iconFor('Игрушка телёнок', 'piece')"), '🐮');
+assert.equal(check("iconFor('Номерной', 'bouquet')"), '💐');
+assert.equal(check("productIcon({name:'Роза',manualIcon:true,icon:'🎈'})"), '🎈');
+assert.equal(check("productIcon({name:'Клубника',icon:'📦'})"), '🍓');
+assert.equal(check('total(state.clients[2])'),1360);
+assert.ok(check('balanced(state.clients[2])'));
+check('state.expenses = 1000');
+expect('Касса: 9.750','Нал: 0','Итог за вычетом 250: 9.750');
+assert.ok(report().endsWith('Итог за вычетом 250: 9.750'));
+console.log('Catalog and balance checks passed');
