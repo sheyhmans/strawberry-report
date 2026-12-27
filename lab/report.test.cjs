@@ -7,7 +7,7 @@ const app = vm.createContext({ window: {} });
 vm.runInContext(html.split('<script>')[1].split('</script>')[0], app);
 
 const check = (code) => vm.runInContext(code, app);
-const report = () => check('generateReport("test")').replaceAll('\u00a0', ' ');
+const report = () => check('generateReport()').replaceAll('\u00a0', ' ');
 const expect = (...lines) => {
     const actual = report().split('\n');
     for (const line of lines) assert.ok(actual.includes(line), line + '\n' + actual.join('\n'));
@@ -106,7 +106,6 @@ check(`
 expect('(Перевод 2.150 02:35 перевод 450 02:36)', 'Цветочный букет N 38','(Нал со скидкой 750 перевод 610)',
     'Нал: 750', 'Перевод: 3.210', 'По клубникам:', 'Ящик клубники - 2', '(Нал 5.000 перевод 2.000 00:40)');
 assert.match(report(), /По клубникам:\n\nКлиент: 1\n/);
-console.log('Report checks passed');
 assert.equal(check("iconFor('Ст.голубика в шк', 'piece')"), '🫐');
 assert.equal(check("iconFor('Фруктовая корзина', 'custom')"), '🧺');
 assert.equal(check("iconFor('Роза красная', 'piece')"), '🌹');
@@ -120,3 +119,23 @@ check('state.expenses = 1000');
 expect('Касса: 9.750','Нал: 0','Итог за вычетом 250: 9.750');
 assert.ok(report().endsWith('Итог за вычетом 250: 9.750'));
 console.log('Catalog and balance checks passed');
+assert.equal(check('formatReport(shiftTotals())'), check('generateReport()'));
+assert.equal(check('shiftTotals().fromStart'),250);
+assert.equal(check('shiftTotals().transfer'),3210);
+assert.equal(check('shiftTotals().remaining'),9750);
+assert.equal(check('shiftTotals().cash'),0);
+check('state.expenses = 750');
+assert.equal(check('shiftTotals().remaining'),10000);
+assert.equal(check('shiftTotals().cash'),0);
+assert.doesNotMatch(report(), /Начальная касса|Итог за вычетом/);
+check('state.expenses = 10751');
+assert.equal(check('shiftTotals().remaining'),-1);
+assert.equal(check('shiftTotals().cash'),0);
+assert.equal(check("photo({name:'Роза красная',type:'piece'})"),2);
+assert.equal(check("photo({name:'Ст.клубника в шк',type:'piece'})"),0);
+assert.equal(check("photo({name:'Ст.клубника в шк',manualIcon:true})"),-1);
+assert.equal(check("photo({name:'Без названия',type:'piece'})"),-1);
+assert.equal(check("categoryOf({name:'Роза красная'})"),'Цветы');
+assert.equal(check("categoryOf({name:'Ст.банана в шк'})"),'Сладости');
+assert.equal(check("categoryOf({name:'Фруктовая корзина'})"),'Фрукты');
+console.log('Report, summary and photo checks passed');

@@ -11,120 +11,139 @@
     <link rel="apple-touch-icon" href="berry-192.png">
     <link rel="manifest" href="manifest.webmanifest">
     <style>
-:root {
-    --page:#f5f5f2; --card:#fff; --soft:#f4f4f3; --ink:#232326;
-    --muted:#69696f; --line:#e7e7e4; --red:#ce2447; --berry:#d1264c;
-    --tint:#fff0f3; --ring:#cf3c59; --green:#237054; --shadow:0 3px 14px #22131906;
-    --edge:clamp(12px,3.8vw,22px); --radius:22px; --ease:cubic-bezier(.2,.8,.2,1);
-    color-scheme:light;
+@font-face{font-family:Manrope;src:url(regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url(bold.woff) format("woff");font-weight:700;font-display:swap}
+:root{
+ --page:#faf8f6;--ink:#282427;--muted:#725f60;--card:#fff;--soft:#f3efec;--line:#ebe5e2;
+ --red:#b22345;--tint:#fce8ec;--berry:#be254a;--ring:#b22b4b;--green:#006653;--panel:#0b4a40;
+ --shadow:0 3px 14px #4c24160a;--edge:clamp(11px,3.8vw,22px);--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light
 }
-[data-theme=dark] {
-    --page:#131416; --card:#1d1e21; --soft:#292a2e; --ink:#faf9f7;
-    --muted:#b8b8be; --line:#343539; --red:#ff829a; --berry:#cb2649;
-    --tint:#40222c; --ring:#ff9eae; --green:#76d5ae; --shadow:none;
-    color-scheme:dark;
+[data-theme=dark]{
+ --page:#18191e;--ink:#fbf9f8;--muted:#bcbac3;--card:#24252c;--soft:#2f303a;--line:#3a3b46;
+ --red:#ff96a8;--tint:#432730;--berry:#c82b4e;--ring:#ff9eae;--green:#84dfbd;--panel:#11493e;--shadow:none;color-scheme:dark
 }
-* { box-sizing:border-box; margin:0; min-width:0; -webkit-tap-highlight-color:transparent }
-[hidden] { display:none!important }
-body,button,input,textarea,select { font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink) }
-body { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; background:var(--page); font-variant-numeric:tabular-nums }
-button,summary { border:0; background:none; cursor:pointer; padding:0; touch-action:manipulation; font-weight:650; user-select:none; -webkit-user-select:none; transition:transform .19s var(--ease),background-color .2s,color .2s,box-shadow .2s,opacity .18s }
-button:disabled { cursor:default; opacity:.48 }
-button:active:not(:disabled),summary:active { transform:scale(.94); transition-duration:.065s }
-button:focus-visible,summary:focus-visible,.report-box:focus-visible { outline:2px solid var(--ring); outline-offset:-2px }
-@media(hover:hover) { button:not(:disabled):hover,summary:hover { box-shadow:inset 0 0 0 100px #9ca0ab18 } }
-header,.header-tools,.brand,.report-btn,.btn-icon,.clients,.client-tab,.checkout-btn,.tools,.receipt-options,.receipt-header-row,.receipt-footer,.cart-item,.cart-item-controls,.pay-badge,.time-badge,.product-tile,.tile-head,.btn-action,.modal-title,.icon-input { display:flex; align-items:center }
-header { background:var(--card); padding:calc(8px + env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) 8px max(var(--edge),env(safe-area-inset-left)); justify-content:space-between; border-bottom:1px solid var(--line); gap:5px; flex:none }
-.brand { gap:9px; font-size:clamp(19px,5vw,23px); font-weight:800; letter-spacing:-.7px }
-.brand img { border-radius:12px; box-shadow:0 2px 6px #b81a3316 }
-.header-tools { gap:3px }
-.btn-icon { width:42px; height:42px; flex:none; border-radius:14px; justify-content:center; font-size:23px }
-.report-btn { height:40px; background:var(--soft); border-radius:13px; font-size:14px; gap:8px; padding:0 13px }
-.paper-icon { position:relative; width:15px; height:18px; border:1.75px solid currentColor; border-radius:3px }
-.paper-icon::after { content:""; position:absolute; inset:4px 2px auto; height:1.6px; background:currentColor; box-shadow:0 4px 0 currentColor }
-.gear { font:26px/1 "Segoe UI Symbol","DejaVu Sans",sans-serif }
-#themeBtn::before { content:""; width:17px; height:17px; border:2px solid; border-radius:50%; clip-path:polygon(0 0,38% 0,32% 28%,40% 49%,56% 63%,76% 68%,100% 60%,100% 100%,0 100%); background:currentColor; transform:rotate(12deg) }
-[data-theme=dark] #themeBtn::before { content:"☀"; border:0; background:none; clip-path:none; width:auto; height:auto; font-size:24px; color:#ffd580 }
-.workspace { display:flex; flex-direction:column; flex:1; min-height:0; gap:12px; padding:12px max(var(--edge),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left)); width:100%; margin:auto; overflow:auto }
-.receipt-card,.catalog { display:flex; flex-direction:column; min-height:0; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:13px }
-.receipt-card { flex:1 0 260px; gap:10px }
-.clients { gap:8px; flex:none }
-.clients-bar { flex:1; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; scroll-padding:6px }
-.clients-bar::-webkit-scrollbar { display:none }
-.client-tab,.client-tab-add { border-radius:13px; flex:none; background:var(--soft); color:var(--muted); font-size:14px; height:40px }
-.client-tab { max-width:min(100%,210px); overflow:hidden }
-.client-tab.active { background:var(--ink); color:var(--card) }
-.client-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 14px; height:100%; font-size:14px }
-.client-close { width:36px; margin-left:-6px; flex:none; font-size:18px; font-weight:400; height:100% }
-.client-tab-add { background:var(--tint); color:var(--red); padding:0 12px }
-.receipt-header-row,.receipt-options,.tools { gap:7px; flex:none }
-.client-input,.input-box,.select-box { width:100%; height:46px; border:1px solid var(--line); border-radius:13px; background:var(--soft); padding:0 12px; outline:0; transition:border-color .18s,background-color .2s; font-size:16px }
-input::placeholder,textarea::placeholder { color:var(--muted); opacity:1 }
-input:focus,textarea:focus,select:focus { border-color:var(--ring); background:var(--card) }
-.client-input { flex:1; height:42px; font-weight:600; background:var(--card) }
-.pay-badge,.time-badge { height:42px; font-size:14px; gap:4px; padding:0 12px; border-radius:13px; white-space:nowrap; background:var(--soft); color:var(--ink); flex:none }
-.pay-badge { background:var(--tint); color:var(--red); font-weight:700 }
-.pay-badge::after { content:""; border:solid currentColor; border-width:0 1.6px 1.6px 0; width:6px; height:6px; transform:rotate(45deg); margin:-4px 1px 0 4px }
-.cart-list,.catalog-container,.modal,.report-box { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent; -webkit-overflow-scrolling:touch }
-.cart-list { flex:1; min-height:0; border-top:1px solid var(--line); padding:0 1px; overflow-anchor:none }
-.cart-item { padding:12px 0; gap:9px; border-bottom:1px solid var(--line) }
-.cart-item-info { flex:1; text-align:left; display:flex; align-items:center; gap:11px; min-height:47px }
-.cart-item-info h5 { font-size:16px; font-weight:650; line-height:1.24; overflow-wrap:anywhere; letter-spacing:-.24px }
-.cart-item-info .line-price { display:block; font-size:16px; font-weight:700; margin-top:4px; overflow-wrap:anywhere }
-.cart-item-info small { font-size:13px; font-weight:500; color:var(--muted) }
-.ill { display:grid; place-items:center; flex:none; width:46px; height:46px; font-size:26px; border-radius:15px; background:var(--tint); font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; line-height:1 }
-.ill[data-tone=gold] { background:#fff3d4 }
-.ill[data-tone=leaf] { background:#edf6e9 }
-.ill[data-tone=blue] { background:#e9f4ff }
-.ill[data-tone=grape] { background:#f3eeff }
-.ill[data-tone=cocoa] { background:#f8ede7 }
-[data-theme=dark] .ill[data-tone] { background:#ffffff0d }
-.cart-item-controls { flex:none; border-radius:14px; background:var(--soft); justify-content:center; font-size:16px; font-weight:700; max-width:42% }
-.cart-item-controls span { text-align:center; min-width:20px; overflow-wrap:anywhere }
-.mini-btn { height:42px; width:38px; flex:none; font-size:23px; font-weight:500; border-radius:12px }
-.mini-btn.del { color:var(--red); font-size:19px }
-.empty { height:100%; min-height:72px; display:grid; place-items:center; align-content:center; gap:12px; color:var(--muted); font-size:15px; text-align:center; font-weight:500 }
-.empty .paper-icon { width:32px; height:38px; border-radius:6px; border-width:2px; color:var(--red); opacity:.74 }
-.empty .paper-icon::after { inset:10px 6px auto; height:2px; box-shadow:0 7px currentColor,0 14px currentColor }
-.receipt-footer { border-top:1px solid var(--line); padding-top:11px; justify-content:space-between; flex:none; gap:9px }
-.receipt-options .time-badge { height:40px; font-size:13px; padding:0 10px }
-.receipt-options .time-badge.selected { color:var(--red); background:var(--tint) }
-#detailsBtn { overflow:hidden; display:block; text-overflow:ellipsis }
-.total { text-align:right; flex:1 }
-.total-label { font-size:13px; color:var(--muted); font-weight:500; overflow-wrap:anywhere }
-.total-sum { font-weight:800; font-size:clamp(23px,6.6vw,32px); line-height:1.15; letter-spacing:-.9px; overflow-wrap:anywhere }
-.checkout-btn,.btn-action.primary { justify-content:center; color:white; background:var(--berry); font-weight:700; border-radius:15px; box-shadow:0 3px 7px #c1294618 }
-.checkout-btn { flex:none; height:50px; font-size:17px; gap:10px }
-.checkout-btn span { font-size:23px; transition:transform .24s var(--ease) }
-.checkout-btn:active span { transform:translateX(5px) }
-.checkout-btn:disabled { background:var(--soft); color:var(--muted); opacity:1; box-shadow:none }
-.catalog { flex:none; padding:10px; height:216px; gap:9px; overflow:hidden; transition:height .3s var(--ease) }
-.catalog-tools { height:42px; gap:6px }
-.catalog-tools .btn-action { width:auto; font-size:13px; height:42px; padding:0 11px; border:0; margin:0; white-space:nowrap }
-.catalog-tools .btn-icon { width:38px }
-.add-product { color:var(--red); font-weight:500; font-size:26px; background:var(--tint) }
-#expand { width:30px; background:var(--soft) }
-.chevron { height:10px; width:10px; border:solid currentColor; border-width:2px 2px 0 0; transform:translateY(2px) rotate(-45deg); transition:transform .25s var(--ease) }
-#expand[aria-expanded=true] .chevron { transform:translateY(-2px) rotate(135deg) }
-.search-wrap { position:relative; flex:1 }
-.search-wrap input { padding:0 5px 0 34px; margin:0; height:42px; border-color:transparent }
-.search-wrap:before,.search-wrap:after { content:""; position:absolute; pointer-events:none; color:var(--muted) }
-.search-wrap:before { top:12px; left:12px; width:11px; height:11px; border:1.8px solid; border-radius:50% }
-.search-wrap:after { left:23px; top:25px; width:7px; height:2px; background:currentColor; transform:rotate(45deg); border-radius:4px }
-.catalog-container { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; align-content:start; scroll-padding:2px }
-.product-tile { flex-direction:column; padding:6px 6px 7px; gap:3px; border-radius:13px; background:var(--soft); text-align:left; align-items:stretch; min-height:66px; overflow-wrap:anywhere }
-.tile-head { gap:3px; justify-content:space-between }
-.product-tile .icon { font-size:23px; line-height:1.1; flex:none; transition:transform .22s var(--ease) }
-.product-tile .price { color:var(--muted); font-weight:650; font-size:12px; text-align:right }
-.product-tile .name { font-size:13px; font-weight:650; line-height:1.15; letter-spacing:-.22px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
-.product-tile:active .icon { transform:scale(1.16) rotate(-7deg) }
-.product-tile.in-cart { background:var(--tint); box-shadow:inset 0 0 0 1px var(--red) }
-.product-tile.in-cart .price { color:var(--red) }
-.catalog.editing .name { display:block }
-.catalog.editing #editMode { background:var(--tint); color:var(--red) }
-.catalog.editing .product-tile { outline:1px dashed var(--ring); outline-offset:-2px }
-.catalog-only .receipt-card,.catalog-only #expand,.catalog-only .report-btn,.catalog-only .header-tools button:last-child { display:none }
-.catalog-only .catalog { flex:1; height:auto }
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body,button,input,textarea,select{font:400 16px/1.35 Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.25px;color:var(--ink)}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:var(--page);font-variant-numeric:tabular-nums}
+button,summary{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;font-weight:700;user-select:none;-webkit-user-select:none;transition:transform .19s var(--ease),background-color .2s,color .2s,box-shadow .2s,opacity .18s;min-height:44px}
+button:disabled{cursor:default;opacity:.5}
+button:active:not(:disabled),summary:active{transform:scale(.97)}
+button:focus-visible,summary:focus-visible,.report-box:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+@media(hover:hover){button:not(:disabled):hover,summary:hover{box-shadow:inset 0 0 0 100px #9ca0ab12}}
+header,.header-tools,.brand,.report-btn,.btn-icon,.clients,.client-tab,.checkout-btn,.tools,.receipt-options,.receipt-header-row,.receipt-footer,.cart-item,.cart-item-controls,.pay-badge,.time-badge,.product-tile,.btn-action,.modal-title,.icon-input,.shelf-head,.subheading,.report-row,.split-preview,.desk-links{display:flex;align-items:center}
+header{padding:calc(8px + env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) 6px max(var(--edge),env(safe-area-inset-left));justify-content:space-between;gap:4px;flex:none}
+.brand{gap:8px;font-size:clamp(18px,5.2vw,22px);font-weight:700;letter-spacing:-.85px}
+.brand img{border-radius:12px}
+.brand small{font-size:12px;color:var(--muted);letter-spacing:0}
+.header-tools{gap:2px}
+.btn-icon{width:44px;height:44px;flex:none;border-radius:14px;justify-content:center;font-size:22px}
+.report-btn{height:44px;background:var(--tint);color:var(--red);border-radius:14px;font-size:14px;gap:7px;padding:0 13px}
+.paper-icon{position:relative;width:15px;height:18px;border:1.75px solid currentColor;border-radius:3px}
+.paper-icon::after{content:"";position:absolute;inset:4px 2px auto;height:1.6px;background:currentColor;box-shadow:0 4px 0 currentColor}
+.gear{font:24px/1 "Segoe UI Symbol","DejaVu Sans",sans-serif}
+#themeBtn::before{content:"";width:16px;height:16px;border:2px solid;clip-path:polygon(0 0,38% 0,32% 28%,40% 49%,56% 63%,76% 68%,100% 60%,100% 100%,0 100%);background:currentColor;border-radius:50%;transform:rotate(12deg)}
+[data-theme=dark] #themeBtn::before{content:"☀";border:0;background:none;clip-path:none;width:auto;height:auto;font-size:24px;color:#ffd580}
+.desk-links{display:none}
+.workspace{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;padding:4px max(var(--edge),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));width:100%;margin:auto;overflow:auto;position:relative}
+.receipt-card,.check,.catalog,#catalogPanel{display:flex;flex-direction:column;min-height:0}
+.receipt-card{flex:1 0 340px;gap:8px}
+.check{flex:1;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:0 14px 14px;gap:10px}
+.clients{gap:4px;flex:none}
+.client-tab-add{color:var(--red);padding:0 5px;font-size:15px;border-radius:12px;white-space:nowrap;flex:none}
+#clientListBtn{width:36px;margin-left:-6px}
+.person{width:17px;height:9px;border:1.7px solid currentColor;border-radius:10px 10px 0 0;border-bottom:0;position:relative;margin-top:8px}
+.person::before{content:"";width:8px;height:8px;border-radius:50%;border:1.7px solid currentColor;position:absolute;bottom:100%;left:50%;transform:translateX(-50%)}
+#clientsBar{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.client-tab{border-radius:14px;background:var(--soft);color:var(--ink);font-size:15px}
+.client-tab.active{background:var(--tint);color:var(--red)}
+.client-tab button{color:inherit}
+.client-name{overflow-wrap:anywhere;flex:1;text-align:left;padding:10px 14px}
+.client-close{width:45px;flex:none;font-size:19px}
+.client-input,.input-box,.select-box{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:0 12px;outline:0;transition:border-color .18s,background-color .2s;font-size:16px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input:focus,textarea:focus,select:focus{border-color:var(--ring);background:var(--card)}
+.client-input{flex:1;height:44px;font-weight:700;font-size:19px;letter-spacing:-.55px;border-color:transparent;background:transparent;padding:0 3px;text-overflow:ellipsis}
+.client-input:focus{padding-left:9px}
+.receipt-header-row,.receipt-options,.tools{gap:8px;flex:none}
+.pay-badge,.time-badge,.split-preview{justify-content:center;min-height:44px;font-size:14px;gap:5px;padding:0 12px;border-radius:14px;white-space:nowrap;background:var(--soft);color:var(--ink);flex:none}
+.pay-badge{background:var(--tint);color:var(--red);flex:1}
+.pay-badge::after{content:"";border:solid currentColor;border-width:0 1.6px 1.6px 0;width:6px;height:6px;transform:rotate(45deg);margin:-4px 1px 0 4px}
+.pay-badge.split{flex:0 1 auto;padding-inline:9px;font-size:13px}
+.split-preview{flex:1;min-height:49px;white-space:normal;flex-wrap:wrap;gap:5px 14px;padding:7px 8px;overflow-wrap:anywhere}
+.split-preview span{color:var(--muted);font-size:12px;font-weight:400}
+.split-preview b{display:block;color:var(--ink);font-size:15px}
+.cart-list,.catalog-container,.modal,.report-box,.report-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
+.cart-list{flex:1;min-height:0;padding:0 1px;overflow-anchor:none;position:relative}
+.cart-item{padding:11px 0;gap:8px}
+.cart-item+.cart-item{border-top:1px solid var(--line)}
+.cart-item-info{flex:1;text-align:left;display:flex;align-items:center;gap:11px;min-height:48px}
+.cart-item-info h5{font-size:16px;line-height:1.24;overflow-wrap:anywhere;letter-spacing:-.4px}
+.cart-item-info .line-price{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.cart-item-info small{font-size:13px;color:var(--muted)}
+.ill{display:grid;place-items:center;flex:none;width:50px;height:50px;font-size:26px;border-radius:14px;background:var(--tint);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+.ill[data-tone=gold]{background:#fff3d4}
+.ill[data-tone=leaf]{background:#edf6e9}
+.ill[data-tone=blue]{background:#e9f4ff}
+.ill[data-tone=grape]{background:#f3eeff}
+.ill[data-tone=cocoa]{background:#f8ede7}
+[data-theme=dark] .ill[data-tone]{background:#ffffff0d}
+.ill.photo[data-tone]{background:#fff url("products.webp") var(--x) var(--y)/300% 300% no-repeat;font-size:0;border-radius:11px}
+.cart-item-controls{flex:none;border-radius:14px;background:var(--soft);justify-content:center;font-size:16px;font-weight:700;max-width:45%}
+.cart-item-controls span{text-align:center;min-width:20px;overflow-wrap:anywhere}
+.mini-btn{height:44px;width:44px;flex:none;font-size:22px;font-weight:400;border-radius:12px}
+.mini-btn.del{color:var(--red);font-size:20px}
+.empty{height:100%;min-height:70px;display:grid;place-items:center;align-content:center;gap:12px;color:var(--muted);font-size:15px;text-align:center}
+.empty .paper-icon{width:32px;height:38px;border-radius:6px;border-width:2px;color:var(--red);opacity:.74}
+.empty .paper-icon::after{inset:10px 6px auto;height:2px;box-shadow:0 7px currentColor,0 14px currentColor}
+.receipt-footer{border-top:1px solid var(--line);padding-top:10px;justify-content:space-between;flex:none;gap:6px}
+.receipt-options .time-badge{font-size:14px;padding:0 10px}
+.receipt-options .time-badge.selected{color:var(--red);background:var(--tint)}
+#detailsBtn{overflow:hidden;display:block;text-overflow:ellipsis;max-width:106px}
+.total{text-align:right;flex:1;display:flex;justify-content:flex-end;align-items:baseline;gap:8px;flex-wrap:wrap}
+.total-label{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.total-label.old-price{text-decoration:line-through}
+.total-sum{font-weight:700;font-size:clamp(23px,6.6vw,32px);line-height:1.15;letter-spacing:-.9px;overflow-wrap:anywhere}
+.checkout-btn,.btn-action.primary{justify-content:center;color:white;background:var(--berry);font-weight:700;border-radius:16px;box-shadow:0 3px 7px #c1294618}
+.checkout-btn{flex:none;height:55px;font-size:17px;gap:10px}
+.checkout-btn span{font-size:22px}
+.checkout-btn:disabled{background:var(--soft);color:var(--muted);opacity:1;box-shadow:none}
+.catalog{flex:none;gap:3px}
+.shelf-head,.subheading{justify-content:space-between;font-size:17px;letter-spacing:-.5px}
+#expand,.subheading button{display:flex;align-items:center;gap:6px;color:var(--red);font-size:14px;border-radius:12px;padding:0 4px}
+.chevron{height:9px;width:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px;flex:none}
+.favorites{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.favorite{display:flex;gap:5px;flex-direction:column;align-items:center;justify-content:center;min-height:80px;padding:7px 2px;background:var(--card);border-radius:15px;font-size:12px;box-shadow:var(--shadow)}
+.favorite .ill{width:46px;height:46px;font-size:25px}
+.favorite .name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#catalogPanel{display:none;gap:12px;flex:1}
+.catalog-tools{gap:6px;flex:none}
+.catalog-tools h2{display:none}
+.catalog-tools .btn-action{width:auto;font-size:14px;min-height:44px;padding:0 12px;margin:0;white-space:nowrap}
+.add-product{color:var(--red);font-weight:400;font-size:26px;background:var(--tint)}
+.hide-catalog{font-size:19px;background:var(--soft)}
+.search-wrap{position:relative;flex:1}
+.search-wrap input{padding:0 4px 0 36px;margin:0;height:46px;border-color:transparent;background:var(--card);box-shadow:var(--shadow)}
+.search-wrap:before,.search-wrap:after{content:"";position:absolute;pointer-events:none;color:var(--muted)}
+.search-wrap:before{top:13px;left:12px;width:12px;height:12px;border:1.8px solid;border-radius:50%}
+.search-wrap:after{left:24px;top:27px;width:7px;height:2px;background:currentColor;transform:rotate(45deg);border-radius:4px}
+.categories{display:flex;align-items:center;overflow-x:auto;gap:5px;flex:none;scrollbar-width:none;scroll-padding:4px}
+.categories button{font-size:14px;color:var(--muted);flex:none;padding:0 14px;border-radius:22px}
+.categories button[aria-pressed=true]{color:white;background:var(--berry)}
+.catalog-container{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;scroll-padding:2px;padding:2px;position:relative}
+.product-tile{position:relative;flex-direction:column;justify-content:center;padding:11px 6px;gap:4px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);text-align:center;min-height:143px;overflow-wrap:anywhere}
+.product-tile .ill{width:80px;height:80px;font-size:39px;transition:transform .22s var(--ease)}
+.product-tile .price{color:var(--muted);font-weight:400;font-size:14px}
+.product-tile .name{font-size:14px;letter-spacing:-.4px;line-height:1.22;text-wrap:balance}
+.product-tile:active .ill,.favorite:active .ill{transform:scale(.93)}
+.product-tile.in-cart{border-color:var(--green);box-shadow:0 0 0 .4px var(--green)}
+.count{position:absolute;top:9px;right:9px;background:var(--panel);color:white;min-width:26px;padding:4px;min-height:26px;border-radius:20px;font-size:13px}
+.catalog.editing #editMode{background:var(--tint);color:var(--red)}
+.catalog.editing .product-tile{outline:1px dashed var(--ring);outline-offset:-3px}
+.catalog-only .receipt-card,.catalog-only .report-btn,.catalog-only .header-tools button:last-child,.catalog-only .shelf-head,.catalog-only .favorites,.catalog-only .hide-catalog,.catalog-only .view-check,.catalog-only .desk-links{display:none}
+.catalog-only .catalog{flex:1}
+.catalog-only #catalogPanel{display:flex}
+.view-check{justify-content:space-between!important;padding:0 18px!important;min-height:53px!important}
 .overlay { border:0; margin:0; padding:0; width:100%; height:100%; height:var(--visible-height,100dvh); top:var(--visible-top,0px); bottom:auto; max-height:none; max-width:none; color:inherit; background:transparent; overscroll-behavior:contain }
 .overlay[open] { display:flex; align-items:flex-end; justify-content:center }
 .overlay::backdrop { background:#17151e70; animation:appear .18s ease-out }
@@ -177,154 +196,233 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
 .cart-item.added,.empty { animation:pop .25s var(--ease) }
 .cart-item.updated { animation:flash .45s ease-out }
 .pulse { animation:pulse .24s var(--ease) }
-@media(min-width:560px) {
-    .overlay[open] { align-items:center; padding:16px }
-    .modal { border-radius:26px; padding:24px; max-height:100% }
-    .catalog-container { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.modal{max-width:460px;scroll-padding-bottom:16px}
+.modal-title .btn-icon{width:44px;height:44px}
+.modal .btn-action.primary{min-height:51px}
+.icon-input .ill{width:48px;height:48px}
+.icon-list{grid-template-columns:repeat(auto-fit,minmax(45px,1fr))}
+.restore-link{margin-top:8px;color:var(--muted);font-size:14px}
+#modalReport .modal{display:flex;flex-direction:column;max-width:490px;width:100%;height:min(820px,100%);overflow:hidden;background:var(--page);gap:10px;padding-top:12px}
+#modalReport .modal-title{margin:0;font-size:21px;letter-spacing:-.7px;flex:none}
+.report-scroll{flex:1;min-height:0;scroll-padding-bottom:10px}
+.balance{background:var(--panel);color:#fff;border-radius:22px;padding:19px 21px}
+.balance>span,#reportTotals{font-size:14px;color:#dcf4ea}
+.balance strong{display:block;font-size:clamp(34px,10.8vw,42px);letter-spacing:-1.6px;overflow-wrap:anywhere}
+#reportTotals{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid #ffffff40;margin-top:12px;padding-top:12px}
+#reportTotals div{flex:1 1 80px}
+#reportTotals b{font-size:19px;display:block;margin-top:4px;color:#fff;overflow-wrap:anywhere}
+.subheading{margin-top:12px;font-size:19px}
+.subheading button,#reportView{color:var(--green)}
+#reportClients,#expenseRows,#expenseFields{background:var(--card);border-radius:18px;padding:0 15px;box-shadow:var(--shadow)}
+#reportClients:has(>button){padding-block:0}
+#reportClients:not(:has(>button)){padding-block:18px;color:var(--muted)}
+#reportClients h3{font-size:16px;margin:12px 0 0;padding-top:12px;color:var(--green);border-top:1px solid var(--line)}
+.report-row{width:100%;text-align:left;gap:10px;padding:14px 0;min-height:72px;font-size:15px}
+.report-row+.report-row,#expenseRows div+div{border-top:1px solid var(--line)}
+.report-row .ill{width:44px;height:44px}
+.report-row>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.report-row small{color:var(--muted);font-weight:400;font-size:13px;display:block;margin-top:4px}
+.report-row>b{max-width:36%;overflow-wrap:anywhere;text-align:right}
+.report-row .chevron{color:var(--muted)}
+#expenseRows>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;overflow-wrap:anywhere}
+#expenseFields{margin-top:10px;padding:14px}
+#expenseFields .tools{margin-bottom:10px}
+#expenseFields label{margin-bottom:7px}
+#cashWarning{margin-top:12px}
+#reportContent{background:var(--card);box-shadow:var(--shadow);margin:0;padding:19px;font-size:15.5px;line-height:1.42;animation:pop .21s var(--ease)}
+#overview{animation:appear .18s ease-out}
+.report-actions{flex:none;display:flex;flex-direction:column;gap:4px;padding-top:2px}
+.report-actions button{margin:0!important}
+.report-actions .primary{min-height:54px;font-size:17px}
+.report-actions .finish{padding:0;font-size:15px;color:var(--muted);min-height:44px}
+#reportView{font-size:15px;border-radius:12px}
+.copy-icon{width:15px;height:16px;border:1.8px solid;border-radius:3px;position:relative;margin-right:3px}
+.copy-icon::before{content:"";position:absolute;inset:-6px 3px 3px -6px;border:1.8px solid;border-right:0;border-bottom:0;border-radius:3px 0 0}
+#modalSplit .modal .hint{font-size:15px;color:var(--green);padding:11px 0}
+#modalSplit .modal .hint.invalid{color:var(--red)}
+#extraParts summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:44px;color:var(--green);font-size:14px;font-weight:700;list-style:none}
+#extraParts summary::-webkit-details-marker{display:none}
+#extraParts summary::after{content:'+';font-size:20px}
+#extraParts[open] summary::after{content:'−'}
+#extraParts[open] summary{margin-bottom:6px}
+#modalReport #notice{top:max(12px,env(safe-area-inset-top))}
+@media(min-width:560px){
+ .overlay[open]{align-items:center;padding:16px}
+ .modal{border-radius:26px;padding:24px;max-height:100%}
+ .catalog-container{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(min-width:820px),(orientation:landscape) and (max-height:520px) and (min-width:560px) {
-    header { padding-inline:max(24px,calc((100vw - 1200px)/2)); min-height:68px }
-    .workspace { max-width:1248px; flex-direction:row-reverse; gap:20px; padding:22px 24px max(22px,env(safe-area-inset-bottom)) }
-    .receipt-card { flex:0 0 44%; padding:20px; gap:14px; min-height:270px }
-    .catalog,.catalog.expanded { flex:1; padding:18px; height:auto; gap:16px }
-    .catalog-only .catalog { max-width:850px; margin:auto; height:100% }
-    #expand { display:none }
-    .catalog-container { grid-template-columns:repeat(auto-fit,minmax(134px,1fr)); gap:10px }
-    .product-tile { padding:16px; min-height:116px; gap:13px; border-radius:16px }
-    .product-tile .icon { font-size:32px }
-    .product-tile .price { font-size:14px }
-    .product-tile .name { font-size:15px; display:block }
-    .cart-item-info h5 { font-size:17px }
-    .cart-item { padding-block:15px }
-    .mini-btn { width:44px }
+@media(min-width:820px),(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ header{padding-inline:max(24px,calc((100vw - 1200px)/2));min-height:77px;border-bottom:1px solid var(--line);gap:16px}
+ .desk-links{display:flex;gap:10px;margin-right:auto;margin-left:4vw}
+ .desk-links button{padding:0 14px;border-radius:13px}
+ .brand{font-size:24px}
+ .brand img{width:41px;height:41px}
+ .workspace{max-width:1248px;flex-direction:row-reverse;gap:clamp(20px,3vw,42px);padding:22px 24px max(22px,env(safe-area-inset-bottom))}
+ .receipt-card{flex:0 0 40%;gap:16px;min-height:320px}
+ .check{padding:0 23px 23px;gap:15px}
+ .client-input{font-size:22px}
+ .catalog,.catalog.expanded{flex:1;min-height:320px;gap:16px}
+ .catalog-only .catalog{max-width:850px;margin:auto;height:100%}
+ .shelf-head,.favorites,.hide-catalog,.view-check{display:none}
+ #catalogPanel{display:flex;gap:16px}
+ .catalog-tools h2{display:block;flex:1;font-size:28px;letter-spacing:-1px}
+ .search-wrap{flex:1.55}
+ .catalog-container{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .product-tile{padding:15px 9px;min-height:160px;gap:6px;border-radius:19px;box-shadow:var(--shadow)}
+ .product-tile .ill{width:clamp(80px,8.2vw,116px);height:clamp(80px,8.2vw,116px);font-size:47px}
+ .product-tile .price{font-size:15px}
+ .product-tile .name{font-size:16px}
+ .cart-item-info h5{font-size:17px}
+ .cart-item-info .line-price{font-size:16px}
+ .cart-item{padding-block:15px}
+ .cart-item-info .ill{width:61px;height:61px}
+ .total-sum{font-size:32px}
+ .receipt-footer{padding-top:16px}
+ .checkout-btn{height:57px}
+ .categories button{padding-inline:17px;font-size:15px}
 }
-@media(max-width:819px) and (orientation:portrait),(max-width:559px) {
-    .catalog.expanded { height:clamp(195px,46dvh,480px) }
-    .catalog-only .catalog { height:auto }
-    .catalog.expanded .name,.catalog-only .name { display:block }
+@media(max-width:819px) and (min-height:521px),(max-width:559px){
+ .catalog.expanded{position:absolute;inset:0;z-index:3;padding:10px max(var(--edge),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));background:var(--page);animation:rise .24s var(--ease)}
+ .catalog.expanded .shelf-head,.catalog.expanded .favorites{display:none}
+ .catalog.expanded #catalogPanel{display:flex}
+ .catalog-only .catalog{position:static;padding:0}
+ .catalog-only .hide-catalog,.catalog-only .view-check{display:none}
+ .workspace:has(.catalog.expanded){overflow:hidden}
+ .workspace:has(.catalog.expanded) .receipt-card{visibility:hidden}
 }
-@media(max-width:375px) {
-    .brand { gap:6px; font-size:18px }
-    .brand img { width:32px; height:32px; border-radius:10px }
-    .header-tools { gap:0 }
-    .header-tools .btn-icon { width:38px }
-    .report-btn { padding:0 10px }
-    .receipt-card,.catalog { padding:10px }
-    .receipt-header-row,.receipt-options { gap:5px }
-    .time-badge,.pay-badge,.receipt-options .time-badge { padding:0 8px; font-size:13px }
-    .cart-item-info { gap:8px }
-    .cart-item-info h5 { font-size:15px }
-    .cart-item-info .ill { height:38px; width:38px; font-size:22px; border-radius:12px }
-    .mini-btn { width:34px }
-    .product-tile { padding:6px 5px }
-    .product-tile .price { font-size:11px }
-    .product-tile .name { font-size:12px }
-    .catalog-tools .btn-action { padding:0 8px; font-size:12px }
+@media(max-width:1040px){
+ .catalog-tools h2{display:none}
+ .cart-item-info .ill{width:49px;height:49px}
+ .check{padding-inline:13px}
+ .total-sum{font-size:25px}
+ .receipt-options .time-badge{font-size:13px;padding:0 8px}
+ .categories button{padding-inline:12px}
+ .desk-links{margin-left:10px;gap:2px}
+ .catalog-tools .btn-action{padding:0 9px}
 }
-@media(max-width:340px) {
-    .report-btn .paper-icon,.client-tab-add span { display:none }
-    .client-tab-add { font-size:22px; width:40px }
-    .receipt-footer { gap:3px }
-    .receipt-options .time-badge,.pay-badge,.time-badge { font-size:12px; padding:0 6px }
-    .catalog-tools { gap:4px }
-    .search-wrap input { padding-left:28px; font-size:16px }
-    .search-wrap:before { left:8px }
-    .search-wrap:after { left:19px }
-    .catalog-container { grid-template-columns:repeat(2,minmax(0,1fr)) }
-    .product-tile .price { font-size:13px }
-    .cart-item-info .ill { width:33px; height:33px }
-    .total-sum { font-size:21px }
+@media(min-width:820px) and (max-width:970px){
+ .catalog-container{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .receipt-card{flex-basis:44%}
 }
-@media(max-height:740px) and (max-width:819px) {
-    header { padding-block:calc(4px + env(safe-area-inset-top)) 4px }
-    .workspace { gap:8px; padding-block:8px max(8px,env(safe-area-inset-bottom)) }
-    .receipt-card { gap:7px; padding:10px }
-    .receipt-footer { padding-top:7px }
-    .checkout-btn { height:44px }
-    .cart-item { padding-block:9px }
-    .catalog { padding:8px; gap:7px }
+@media(max-width:400px){
+ .brand{gap:6px;font-size:18px}
+ .brand img{width:33px;height:33px;border-radius:11px}
+ .header-tools{gap:0}
+ .report-btn{padding:0 10px}
+ .check{padding-inline:12px}
+ .total{gap:4px}
+ .total-sum{font-size:24px}
+ .receipt-options{gap:5px}
+ .receipt-options .time-badge{font-size:13px;padding:0 8px}
+ .cart-item-info{gap:9px}
+ .cart-item-info h5{font-size:15.5px}
+ .cart-item-info .ill{width:45px;height:45px}
+ .catalog-tools .btn-action{font-size:13px}
+ .favorite{font-size:11.5px}
+ .favorite .ill{width:43px;height:43px}
 }
-@media(max-height:675px) and (max-width:559px) {
-    .catalog { height:135px }
-    .receipt-card { flex-basis:245px }
+@media(max-width:370px){
+ .brand small{display:none}
+ .brand{font-size:17px}
+ .report-btn{padding:0 8px;font-size:13px}
+ .check{padding:0 9px 10px}
+ .cart-item-info{gap:7px}
+ .cart-item-info h5{font-size:14px}
+ .cart-item-info .ill{width:39px;height:39px}
+ .receipt-options .time-badge{font-size:12px;padding:0 7px}
+ .total-sum{font-size:22px}
+ .total-label{font-size:12px}
+ .receipt-footer{gap:4px}
+ .favorites{gap:4px}
+ .favorite{font-size:11px;min-height:70px}
+ .favorite .ill{width:37px;height:37px}
+ .split-preview{gap:4px 8px}
+ .pay-badge.split{font-size:12px;padding:0 6px}
+ .split-preview b{font-size:14px}
+ .product-tile .name{font-size:13px}
+ .catalog-tools{gap:5px}
+ .catalog-tools .btn-action{padding:0 7px}
+ .search-wrap input{padding-left:29px}
+ .search-wrap:before{left:8px}
+ .search-wrap:after{left:20px}
+ .report-row{font-size:14px;gap:8px}
+ .report-row .ill{width:37px;height:37px}
+ .report-row small{font-size:12px}
+ #modalReport .modal{padding-inline:13px}
+ #reportContent{font-size:14px;padding:15px}
 }
-@media(max-height:520px) and (min-width:560px) {
-    .workspace { padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); gap:10px }
-    header { min-height:48px; padding-block:4px }
-    .receipt-card { padding:10px; gap:5px; flex-basis:50%; min-height:262px }
-    .catalog { gap:8px; padding:10px; min-height:262px }
-    .catalog-container { grid-template-columns:repeat(2,minmax(0,1fr)) }
-    .product-tile { padding:8px; gap:4px; min-height:74px }
-    .product-tile .name { font-size:14px }
-    .product-tile .icon { font-size:22px }
-    .cart-item-info h5 { font-size:15px }
-    .mini-btn { width:34px }
-    .total-sum { font-size:23px }
-    .receipt-footer { padding-top:5px }
-    .checkout-btn { height:42px }
-    .modal { max-height:100%; padding:16px }
+@media(max-width:340px){
+ .brand span{font-size:16px}
+ .brand img{width:30px;height:30px}
+ .report-btn .paper-icon,.client-tab-add span{display:none}
+ .client-tab-add{font-size:23px;width:44px}
+ .total-sum{font-size:21px}
+ .cart-item-info .ill{width:35px;height:35px}
+ .cart-item-info h5{font-size:14px}
+ .cart-item-controls span{min-width:16px}
+ .favorite{font-size:10px}
+ .favorite .ill{width:34px;height:34px}
+ .product-tile .ill{width:66px;height:66px}
+ .product-tile{min-height:126px}
+ .pay-badge.split{max-width:48%}
+ .split-preview{padding:5px}
+ .report-row>b{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce) {
-    *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
+@media(max-height:740px) and (max-width:819px){
+ header{padding-block:calc(4px + env(safe-area-inset-top)) 4px}
+ .workspace{gap:6px;padding-block:0 max(8px,env(safe-area-inset-bottom))}
+ .receipt-card{gap:5px;flex-basis:308px}
+ .check{gap:6px;padding-bottom:10px}
+ .receipt-footer{padding-top:5px}
+ .checkout-btn{height:47px}
+ .cart-item{padding-block:8px}
+ .favorite{min-height:70px;padding:5px 2px}
+ .favorite .ill{width:38px;height:38px}
+ .report-actions .primary{min-height:48px}
+ .report-actions{gap:0}
+ #modalReport .modal{gap:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .balance{padding:14px 18px}
+ .balance strong{font-size:32px}
+ .report-row{min-height:60px;padding:9px 0}
 }
-.client-tab button { color:inherit }
-.catalog { position:relative }
-.product-tile .icon { font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif }
-.product-tile .name { text-wrap:balance }
-
-#modalStartCashInit .tools button { min-height:46px }
-#notice { top:calc(env(safe-area-inset-top) + 10px); z-index:12 }
-@media(max-width:819px) {
-    .catalog:not(.expanded) .product-tile .name { font-size:12px; line-height:1.16 }
-    .catalog:not(.expanded) .product-tile { min-height:65px }
-    .cart-item-info .line-price { font-size:17px }
-    .product-tile .price { font-size:12px }
-    .receipt-card { padding-inline:14px }
+@media(max-height:520px) and (min-width:560px){
+ .workspace{padding:6px 12px;gap:10px}
+ header{min-height:52px;padding-block:3px}
+ .receipt-card{flex-basis:49%;min-height:260px;gap:4px}
+ .check{padding:0 10px 8px;gap:5px}
+ .catalog{min-height:260px}
+ .catalog-container{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .product-tile{min-height:106px;padding:6px;gap:4px}
+ .product-tile .ill{width:55px;height:55px;font-size:26px}
+ .product-tile .name{font-size:14px}
+ .cart-item-info h5{font-size:15px}
+ .catalog-tools h2{display:none}
+ .desk-links{display:none}
+ .cart-item{padding:7px 0}
+ .checkout-btn{height:44px}
+ .receipt-footer{padding-top:4px}
+ .total-sum{font-size:23px}
+ #catalogPanel{gap:7px}
+ .categories button{font-size:13px;padding:0 10px}
 }
-@media(max-width:819px) and (min-height:741px) {
-    .catalog:not(.expanded) { height:216px }
-    .catalog:not(.expanded) .product-tile { min-height:69px }
+@media(max-height:560px){
+ #modalReport .modal{padding:8px 14px;gap:5px}
+ .report-actions{display:grid;grid-template-columns:1fr 1fr}
+ .report-actions .primary{font-size:14px;padding-inline:5px}
+ .report-actions .finish{grid-column:1/-1}
+ .report-actions #reportView{font-size:14px}
 }
-@media(max-width:375px) {
-    .receipt-card { padding-inline:10px }
-    .product-tile .price { font-size:11px }
-    .catalog-tools .btn-action { padding:0 7px }
-    .catalog-tools .btn-icon { width:35px }
-    #expand { width:27px }
-}
-@media(max-width:350px) {
-    .search-wrap input { padding-left:28px; padding-right:0 }
-    .search-wrap:before { left:8px }
-    .search-wrap:after { left:19px }
-    .header-tools .btn-icon { width:36px }
-    .catalog-tools .btn-action { padding:0 6px }
-    .product-tile .price { font-size:12px }
-    .cart-item-controls { max-width:43% }
-    .mini-btn { width:32px }
-}
-@media(max-width:819px) and (max-height:740px) and (min-height:676px) {
-    .catalog:not(.expanded) { height:201px }
-}
-@media(max-width:819px) and (max-height:675px) and (min-width:560px) and (min-height:521px) {
-    .catalog:not(.expanded) { height:138px }
-}
-@media(max-width:819px) and (max-height:520px) and (min-width:560px) {
-    .catalog:not(.expanded) .product-tile { min-height:74px }
-}
-.catalog-tools .btn-action { min-height:42px }
-.restore-link { margin:8px 0 0; color:var(--muted); font-weight:550; font-size:14px; min-height:40px }
-@media(max-height:650px) and (max-width:559px) {
-    .catalog.expanded { height:clamp(135px,calc(100dvh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),300px) }
-}
-@media(max-width:375px) and (min-height:741px) {
-    .product-tile .price { font-size:11px }
-}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
     </style>
 </head>
 <body data-theme="light">
 
     <header>
-        <div class="brand"><img src="berry-192.png" width="36" height="36" alt="">Касса · Тест</div>
+        <div class="brand"><img src="berry-192.png" width="36" height="36" alt=""><span>Strawberry</span><small>Тест</small></div>
+        <div class="desk-links">
+            <button onclick="showHistory()">История</button>
+            <button onclick="toggleEditing()">Каталог</button>
+        </div>
         <div class="header-tools">
             <button class="report-btn" onclick="openReport()"><span class="paper-icon" aria-hidden="true"></span>Отчёт</button>
             <button class="btn-icon" onclick="toggleTheme()" id="themeBtn" aria-label="Тёмная тема"></button>
@@ -334,37 +432,57 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
     <main class="workspace">
         <section class="receipt-card" aria-label="Текущий чек">
             <div class="clients">
-                <div class="clients-bar" id="clientsBar"></div>
+                <button id="clientListBtn" class="btn-icon" onclick="openClients()" aria-label="Все клиенты"><span class="person" aria-hidden="true"></span></button>
+                <input type="text" class="client-input" id="clientNameInput" placeholder="Имя клиента" aria-label="Имя клиента" autocomplete="off" oninput="updateClientName()">
                 <button class="client-tab-add" onclick="addNewClient()" aria-label="Новый клиент">+ <span>Клиент</span></button>
             </div>
-            <div class="receipt-header-row">
-                <input type="text" class="client-input" id="clientNameInput" placeholder="Имя клиента" aria-label="Имя клиента" autocomplete="off" oninput="updateClientName()">
-                <button class="time-badge" id="timeBadge" onclick="openModal('modalTime')" title="Время перевода/терминала">--:--</button>
-                <button class="pay-badge" id="payBadge" onclick="openModal('modalPay')">Наличные</button>
-            </div>
-            <div class="cart-list" id="cartList"></div>
-            <div class="receipt-footer">
-                <div class="receipt-options">
-                    <button class="time-badge" onclick="openModal('modalDiscount')">Скидка <span id="discountLabel">0%</span></button>
-                    <button class="time-badge" id="detailsBtn" onclick="openDetails()">Детали</button>
+            <div class="check">
+                <div class="cart-list" id="cartList"></div>
+                <div class="receipt-footer">
+                    <div class="receipt-options">
+                        <button class="time-badge" onclick="openModal('modalDiscount')">Скидка <span id="discountLabel">0%</span></button>
+                        <button class="time-badge" id="detailsBtn" onclick="openDetails()">Детали</button>
+                    </div>
+                    <div class="total">
+                        <div class="total-label" id="totalLabel">Итого</div>
+                        <div class="total-sum" id="totalSum" aria-live="polite">0 ₽</div>
+                    </div>
                 </div>
-                <div class="total">
-                    <div class="total-label" id="totalLabel">Итого</div>
-                    <div class="total-sum" id="totalSum">0 ₽</div>
+                <div class="receipt-header-row">
+                    <button class="pay-badge" id="payBadge" onclick="openModal('modalPay')">Наличные</button>
+                    <button class="time-badge" id="timeBadge" onclick="openModal('modalTime')" title="Время перевода/терминала">--:--</button>
+                    <button class="split-preview" id="splitPreview" onclick="openSplit()" hidden></button>
                 </div>
+                <button class="checkout-btn" onclick="finishAndNextClient()">Сохранить чек <span aria-hidden="true">✓</span></button>
             </div>
-            <button class="checkout-btn" onclick="finishAndNextClient()">Сохранить чек <span aria-hidden="true">→</span></button>
         </section>
         <section class="catalog" aria-label="Каталог">
-            <div class="tools catalog-tools">
-                <button id="expand" class="btn-icon" aria-label="Развернуть каталог" aria-expanded="false" onclick="toggleCatalog()"><span class="chevron"></span></button>
-                <div class="search-wrap"><input id="search" type="search" class="input-box" placeholder="Найти товар" aria-label="Найти товар" autocomplete="off"></div>
-                <button class="btn-action secondary" onclick="toggleEditing()" id="editMode">Изменить</button>
-                <button class="btn-icon add-product" onclick="openModal('modalAddProduct')" aria-label="Добавить товар">+</button>
+            <div class="shelf-head">
+                <b>Добавить товар</b>
+                <button id="expand" aria-controls="catalogPanel" aria-expanded="false" onclick="toggleCatalog()">Каталог <span class="chevron"></span></button>
             </div>
-            <div class="catalog-container" id="catalogGrid"></div>
+            <div class="favorites" id="favorites"></div>
+            <div id="catalogPanel">
+                <div class="tools catalog-tools">
+                    <h2>Товары</h2>
+                    <div class="search-wrap"><input id="search" type="search" class="input-box" placeholder="Найти товар" aria-label="Найти товар" autocomplete="off"></div>
+                    <button class="btn-action secondary" onclick="toggleEditing()" id="editMode">Изменить</button>
+                    <button class="btn-icon add-product" onclick="openModal('modalAddProduct')" aria-label="Добавить товар">+</button>
+                    <button class="btn-icon hide-catalog" onclick="toggleCatalog(false)" aria-label="Свернуть каталог">✕</button>
+                </div>
+                <div class="categories" id="categories" aria-label="Категории товаров"></div>
+                <div class="catalog-container" id="catalogGrid"></div>
+                <button class="btn-action primary view-check" onclick="toggleCatalog(false)"><span id="cartCount">К чеку</span><span id="cartSum"></span></button>
+            </div>
         </section>
     </main>
+    <dialog class="overlay" id="modalClients">
+        <div class="modal">
+            <div class="modal-title">Клиенты <button class="btn-icon" aria-label="Закрыть" onclick="closeModal('modalClients')">✕</button></div>
+            <div id="clientsBar"></div>
+            <button class="btn-action secondary" onclick="closeModal('modalClients');addNewClient()">+ Новый клиент</button>
+        </div>
+    </dialog>
     <div id="notice" role="status" aria-live="polite"></div>
 
     <!-- МОДАЛКА СТАРТА СМЕНЫ (ОБЯЗАТЕЛЬНАЯ НАЧАЛЬНАЯ КАССА) -->
@@ -507,11 +625,15 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
         <div class="modal">
             <div class="modal-title">Оплата <button class="btn-icon" aria-label="Закрыть" onclick="closeModal('modalSplit')">✕</button></div>
             <div id="parts"></div>
-            <label for="secondTransfer">Второй перевод, ₽</label>
-            <div class="tools">
-                <input type="number" class="input-box" id="secondTransfer" placeholder="0" oninput="showDifference()">
-                <input type="time" class="input-box" id="secondTime" aria-label="Время второго перевода">
-            </div>
+            <details id="extraParts">
+                <summary>Терминал, долг, второй перевод</summary>
+                <label for="secondTransfer">Второй перевод, ₽</label>
+                <div class="tools" style="margin-bottom:8px">
+                    <input type="number" min="0" inputmode="numeric" class="input-box" id="secondTransfer" placeholder="0" oninput="showDifference()">
+                    <input type="time" class="input-box" id="secondTime" aria-label="Время второго перевода">
+                </div>
+                <div id="otherParts"></div>
+            </details>
             <div class="hint" id="difference"></div>
             <label><input type="checkbox" id="prepayment" onchange="showDifference()"> Предоплата</label>
             <button class="btn-action primary" onclick="saveSplit()">Сохранить оплату</button>
@@ -543,20 +665,40 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
     </dialog>
 
     <dialog class="overlay" id="modalReport">
-        <div class="modal" style="max-width: 460px;">
-            <div class="modal-title">Отчёт смены <button class="btn-icon" aria-label="Закрыть" onclick="closeModal('modalReport')">✕</button></div>
-            <label for="expensesInput">Прочие расходы из кассы, ₽</label>
-            <div class="tools" style="margin-bottom:10px">
-                <input id="expenseName" type="text" class="input-box" placeholder="На что" aria-label="Назначение расхода" oninput="state.expenseName = this.value.trim(); if (saveData()) refreshReport()">
-                <input type="number" class="input-box" id="expensesInput" placeholder="0" aria-label="Сумма расхода" oninput="updateExpenses()">
+        <div class="modal">
+            <div class="modal-title"><button class="btn-icon" onclick="closeModal('modalReport')" aria-label="Вернуться к продажам">←</button>Отчёт за смену
+                <button class="btn-icon" aria-label="История смен" onclick="showHistory()">↺</button>
             </div>
-            <label id="deliveryLabel"><input type="checkbox" id="deliveryCash" onchange="state.deliveryCash = this.checked; if (saveData()) refreshReport()"> Доставку оплатили из кассы</label>
-            <div id="cashWarning" class="hint" hidden>Расходы превышают всю наличность. Проверьте сумму и начальную кассу.</div>
-            <div class="report-box" id="reportContent" tabindex="0"></div>
-            <button class="btn-action primary" onclick="copyReport()">Скопировать для WhatsApp</button>
-            <button class="btn-action secondary" style="margin-top:8px" onclick="finishShift()">Закрыть смену</button>
-            <button class="btn-action secondary" onclick="showHistory()">История смен</button>
-            <button class="btn-action gemini" onclick="runGeminiAnalysis()">Анализ с Gemini</button>
+            <div class="report-scroll" id="reportScroll">
+                <div id="overview">
+                    <div class="balance">
+                        <span>Касса на конец смены</span>
+                        <strong id="remainingCash"></strong>
+                        <div id="reportTotals"></div>
+                    </div>
+                    <div id="cashWarning" class="hint" hidden>Расходы превышают всю наличность. Проверьте сумму и начальную кассу.</div>
+                    <div class="subheading"><b>Продажи</b><button onclick="closeModal('modalReport');addNewClient()">+ Клиент</button></div>
+                    <div id="reportClients"></div>
+                    <div class="subheading"><b>Расходы</b><button id="expenseEdit" onclick="editExpenses()" aria-expanded="false">Изменить</button></div>
+                    <div id="expenseRows"></div>
+                    <div id="expenseFields" hidden>
+                        <label for="expensesInput">Прочие расходы из кассы, ₽</label>
+                        <div class="tools">
+                            <input id="expenseName" type="text" class="input-box" placeholder="На что" aria-label="Назначение расхода" oninput="state.expenseName = this.value.trim(); if (saveData()) refreshReport()">
+                            <input type="number" class="input-box" id="expensesInput" placeholder="0" aria-label="Сумма расхода" oninput="updateExpenses()">
+                        </div>
+                        <label id="deliveryLabel"><input type="checkbox" id="deliveryCash" onchange="state.deliveryCash = this.checked; if (saveData()) refreshReport()"> Доставку оплатили из кассы</label>
+                        <button class="btn-action secondary" onclick="editExpenses(false)">Готово</button>
+                    </div>
+                </div>
+                <div class="report-box" id="reportContent" tabindex="0" hidden></div>
+            </div>
+            <div class="report-actions">
+                <button id="reportView" onclick="showReportText(el('reportContent').hidden)">Показать текст отчёта</button>
+                <button class="btn-action primary" onclick="copyReport()"><span class="copy-icon" aria-hidden="true"></span>Скопировать отчёт</button>
+                <button class="btn-action finish" onclick="finishShift()">Закрыть смену</button>
+                <button class="btn-action gemini" hidden onclick="runGeminiAnalysis()">Анализ с Gemini</button>
+            </div>
         </div>
     </dialog>
     <dialog class="overlay" id="modalHistory">
@@ -683,8 +825,14 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             const searchHint = () => el('search').placeholder = innerWidth <= 365 ? 'Поиск' : 'Найти товар';
             searchHint();
             window.addEventListener('resize',searchHint);
-            el('search').onfocus = () => { if (innerHeight > 650 && innerWidth < 820) toggleCatalog(true); };
+            window.matchMedia('(min-width:820px)').addEventListener('change',()=>toggleCatalog(false));
+            document.addEventListener('keydown',event=>{
+                if (event.key==='Escape' && !document.querySelector('dialog[open]') && state.startCash!=null)
+                    toggleCatalog(false);
+            });
+
             el('search').oninput = () => {
+                category = 'Все';
                 renderCatalog();
                 el('catalogGrid').scrollTop = 0;
             };
@@ -744,8 +892,9 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
 
         function openCatalog() {
             closeModal('modalStartCashInit');
-            editMode = true;
+            editMode = state.startCash == null;
             document.body.classList.toggle('catalog-only',state.startCash == null);
+            if (!editMode) toggleCatalog(true);
             renderCatalog();
         }
 
@@ -787,7 +936,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             if (val === null) return;
             state.startCash = val;
             state.started = dateTime();
-            if (saveData()) closeModal('modalStartCashInit');
+            if (saveData()) { closeModal('modalStartCashInit'); renderActiveClient(); }
         }
 
         const stateKey = 'lab_pos_state_v13', catalogKey = 'lab_pos_cat_v13';
@@ -832,7 +981,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             const dark = state.theme === 'dark';
             document.body.dataset.theme = dark ? 'dark' : 'light';
             el('themeBtn').setAttribute('aria-label',dark ? 'Светлая тема' : 'Тёмная тема');
-            document.querySelector('meta[name=theme-color]').content = dark ? '#1d1e21' : '#ffffff';
+            document.querySelector('meta[name=theme-color]').content = dark ? '#1e2025' : '#faf8f6';
         }
 
         function toggleTheme() {
@@ -942,6 +1091,12 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
         }
 
         // КЛИЕНТЫ
+        function openClients() {
+            renderClientsBar();
+            openModal('modalClients');
+            el('clientsBar').querySelector('.active')?.scrollIntoView({block:'nearest'});
+        }
+
         function renderClientsBar() {
             const bar = el('clientsBar');
             bar.innerHTML = state.clients.map((cli,idx) => {
@@ -951,7 +1106,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
                 return '<div class="client-tab'+(active?' active':'')+'"><button class="client-name" aria-pressed="'+active+'" onclick="switchClient('+idx+')">'+name+'</button>'+remove+'</div>';
             }).join('');
             const active = bar.querySelector('.active');
-            if (active) bar.scrollLeft = active.offsetLeft - bar.offsetLeft - 8;
+            if (active && el('modalClients').open) active.scrollIntoView({block:'nearest'});
         }
 
         function addNewClient() {
@@ -971,8 +1126,9 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
 
         function finishAndNextClient() {
             const cli = getCurClient();
-            if (!cli.items.length) return;
+            if (!cli.items.length && !editingReport) return;
             if (!balanced(cli)) return openSplit();
+            if (editingReport) { notify('Изменения сохранены'); return openReport(); }
             editMode = false;
             if (!addNewClient()) return;
             toggleCatalog(false);
@@ -984,6 +1140,8 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
         }
 
         function switchClient(idx) {
+            closeModal('modalClients');
+            editingReport = false;
             state.activeClient = idx;
             if (!saveData()) return false;
             el('cartList').scrollTop = 0;
@@ -1074,6 +1232,12 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
                 button.animate([{transform:'scale(.83)'},{transform:'scale(1)'}],{duration:195,easing:'ease-out'});
             button.textContent = icon;
             button.dataset.tone = tone(icon);
+            const pos = photo({name:el(prefix+'Name').value, type:el(prefix+'Type').value, manualIcon:!!button.dataset.chosen});
+            button.classList.toggle('photo',pos>=0);
+            if (pos>=0) {
+                button.style.setProperty('--x',pos%3*50+'%');
+                button.style.setProperty('--y',Math.floor(pos/3)*50+'%');
+            }
             button.title = button.dataset.chosen ? 'Выбрано вручную' : 'Подобрано по названию';
             for (const option of el(prefix+'Picker').children)
                 option.classList.toggle('selected',option.textContent === icon);
@@ -1100,14 +1264,23 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
         }
 
         function toggleCatalog(expand = !document.querySelector('.catalog').classList.contains('expanded')) {
-            document.querySelector('.catalog').classList.toggle('expanded',expand);
+            const catalogBox = document.querySelector('.catalog');
+            if (!expand && editMode && state.startCash != null) {
+                editMode = false;
+                renderCatalog();
+            }
+            catalogBox.classList.toggle('expanded',expand);
+            if (!expand && state.startCash === null) return;
+            if (expand && innerWidth < 820 && document.activeElement !== el('search'))
+                el('catalogGrid').scrollTop = 0;
             if (!expand && document.activeElement === el('search')) el('search').blur();
             el('expand').setAttribute('aria-expanded',String(expand));
-            el('expand').setAttribute('aria-label',expand ? 'Свернуть каталог' : 'Развернуть каталог');
+
         }
 
         function toggleEditing() {
             editMode = !editMode;
+            if (editMode) toggleCatalog(true);
             if (!editMode && state.startCash == null) {
                 document.body.classList.remove('catalog-only');
                 openModal('modalStartCashInit');
@@ -1115,31 +1288,109 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             renderCatalog();
         }
 
+        const categories = ['Все', 'Частые', 'Цветы', 'Сладости', 'Фрукты', 'Подарки'];
+        let category = 'Все';
+
+        function photo(item) {
+            if (item.manualIcon) return -1;
+            const name = item.name.toLowerCase();
+            if (item.type === 'delivery') return 3;
+            if (item.type === 'bouquet' || /цветочн.*букет/.test(name)) return 4;
+            if (/фруктов.*корзин|корзин.*фрукт/.test(name)) return 6;
+            if (/короб.*сладост|сладост.*короб/.test(name)) return 8;
+            if (/мишк|медвед/.test(name)) return 7;
+            if (/^роза( красная)?$|^красная роза$/.test(name)) return 2;
+            if (!/^(ст\.|стакан)/.test(name)) return -1;
+            if (/клубник/.test(name)) return 0;
+            if (/банан/.test(name)) return 1;
+            if (/голубик/.test(name)) return 5;
+            return -1;
+        }
+
+        function picture(item) {
+            const icon = productIcon(item), position = photo(item);
+            const style = position < 0 ? '' : ' style="--x:'+(position%3)*50+'%;--y:'+Math.floor(position/3)*50+'%"';
+            return '<span class="ill'+(position < 0 ? '' : ' photo')+'" aria-hidden="true" data-tone="'+tone(icon)+'"'+style+'>'+escapeText(icon)+'</span>';
+        }
+
+        function categoryOf(item) {
+            if (item.type === 'bouquet' || /цвет|букет|роз|пион|гортензи|тюльпан|рускус/.test(item.name.toLowerCase())) return 'Цветы';
+            if (/шокол|\bfran|framb|^ст\.|стакан|сладост|конфет|франу|фрамб/i.test(item.name)) return 'Сладости';
+            if (/фрукт|яблок|клубник|голубик|ягод|ананас|банан|мандарин|виноград|гранат|киви|манго|апельсин/i.test(item.name)) return 'Фрукты';
+            if (/игруш|мишк|стич|бычок|коров|тел[её]н|подар|конверт|открыт|коробк|шар/i.test(item.name)) return 'Подарки';
+            return 'Все';
+        }
+
+        function favorites() {
+            const priority = [0,1,2,4,3];
+            const selected = priority.map(n=>catalog.find(p=>photo(p)===n)).filter(Boolean);
+            return [...selected,...catalog.filter(p=>!selected.includes(p))].slice(0,5);
+        }
+
+        const normalize = value=>value.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+        function displayName(item, short = false) {
+            const n = photo(item);
+            if (short) return ['Клубника','Банан','Роза','Доставка','Букет','Голубика','Корзина','Мишка','Коробка'][n] || item.name.replace(/^Ст\.\s*/i,'').replace(/ в шк\.?$/i,'');
+            if (/^ст\./i.test(item.name) && [0,1,5].includes(n)) return ['Клубника','Банан','','','','Голубика'][n] + ' в шоколаде';
+            return item.name;
+        }
+
+        function chooseCategory(name) {
+            category = name;
+            el('search').value = '';
+            renderCatalog();
+            el('catalogGrid').scrollTop = 0;
+        }
+
         function renderCatalog() {
             const grid = el('catalogGrid');
-            const query = el('search').value.trim().toLowerCase().replaceAll('ё','е');
+            const query = normalize(el('search').value);
+            const quick = favorites();
             el('editMode').textContent = editMode ? 'Готово' : 'Изменить';
-            grid.parentElement.classList.toggle('editing',editMode);
-            const items = catalog.filter(item => item.name.toLowerCase().replaceAll('ё','е').includes(query));
-            grid.innerHTML = items.map(item => {
-                const price = ['delivery', 'bouquet', 'custom'].includes(item.type) ? 'Ввод ₽' :
+            document.querySelector('.catalog').classList.toggle('editing',editMode);
+            const available = categories.filter(c=>c === 'Все' || c === 'Частые' || catalog.some(p=>categoryOf(p)===c));
+            if (!available.includes(category)) category='Все';
+            el('categories').replaceChildren(...available.map(name=>{
+                const btn = document.createElement('button');
+                btn.textContent = name;
+                btn.setAttribute('aria-pressed',String(name===category));
+                btn.onclick = () => chooseCategory(name);
+                return btn;
+            }));
+            const items = (category === 'Частые' ? quick : catalog).filter(p=>
+                (category === 'Все' || category === 'Частые' || categoryOf(p) === category) &&
+                (normalize(p.name).includes(query) || normalize(displayName(p)).includes(query)));
+            const tile = (item, compact) => {
+                const button = document.createElement('button');
+                button.className = compact ? 'favorite' : 'product-tile';
+                button.dataset.id = item.id;
+                const price = ['delivery', 'bouquet', 'custom'].includes(item.type) ? 'Ввести сумму' :
                     money(item.price) + (item.type === 'weight' ? '/кг' : '');
-                return '<button class="product-tile" data-id="'+item.id+'"><span class="tile-head"><span class="icon" aria-hidden="true">'+
-                    escapeText(productIcon(item))+'</span><span class="price">'+price+'</span></span><span class="name">'+escapeText(item.name)+'</span></button>';
-            }).join('');
-            for (const [i, button] of Array.from(grid.children).entries()) {
-                const item = items[i];
+                button.innerHTML = picture(item)+'<span class="name">'+escapeText(displayName(item,compact))+'</span>'+
+                    (compact?'':'<span class="price">'+price+'</span><span class="count" hidden></span>');
                 button.title = item.name;
                 button.onclick = event => editMode ? openEditCatalogModal(item.id,event) : handleCatalogClick(item.id);
-            }
+                return button;
+            };
+            el('favorites').replaceChildren(...quick.map(p=>tile(p,true)));
+            grid.replaceChildren(...items.map(p=>tile(p,false)));
             if (!items.length) grid.textContent = 'Нет товаров';
             markSelection();
         }
 
         function markSelection() {
-            const selected = new Set(getCurClient().items.map(i=>String(i.catalogId)));
-            for (const tile of el('catalogGrid').children)
-                tile.classList.toggle('in-cart', !editMode && selected.has(tile.dataset.id));
+            const selected = new Map();
+            for (const i of getCurClient().items) {
+                const id = String(i.catalogId);
+                selected.set(id,(selected.get(id)||0)+(i.type === 'piece' ? i.qty : 1));
+            }
+            for (const tile of el('catalogGrid').children) {
+                const n = editMode ? 0 : selected.get(tile.dataset.id);
+                tile.classList.toggle('in-cart',!!n);
+                const badge = tile.querySelector('.count');
+                badge.hidden = !n;
+                badge.textContent = n > 999 ? '999+' : n || '';
+            }
         }
 
         function openEditCatalogModal(id, event) {
@@ -1180,6 +1431,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             if (!saveCatalog()) return;
             closeModal(adding ? 'modalAddProduct' : 'modalEditCatalog');
             if (adding || !name.toLowerCase().includes(el('search').value.trim().toLowerCase())) el('search').value = '';
+            category='Все';
             renderCatalog();
             showTile(id);
             notify(adding ? 'Товар добавлен в каталог' : 'Изменения сохранены');
@@ -1342,6 +1594,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             clearSplit(cli);
             cli.pay = 'Нал';
             cli.time = '';
+            cli.discount = 0;
         }
 
         function itemChanged(item, added) {
@@ -1355,6 +1608,10 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
                 if (top < list.scrollTop || end > list.scrollTop + list.clientHeight)
                     list.scrollTo({top:Math.max(0,top),behavior:'instant'});
             }
+            animateTotal();
+        }
+
+        function animateTotal() {
             el('totalSum').classList.remove('pulse');
             requestAnimationFrame(()=>el('totalSum').classList.add('pulse'));
         }
@@ -1370,7 +1627,18 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             el('timeInput').value = cli.time || '';
             el('timeBadge').textContent = cli.time || '--:--';
             el('timeBadge').classList.toggle('selected',!!cli.time);
-            document.querySelector('.checkout-btn').disabled = !cli.items.length;
+            const checkout = document.querySelector('.checkout-btn');
+            checkout.disabled = !cli.items.length && !editingReport;
+            checkout.firstChild.nodeValue = editingReport ? 'К отчёту ' : 'Сохранить чек ';
+            const split = el('splitPreview');
+            split.hidden = !cli.parts;
+            if (cli.parts) {
+                const count = cli.parts.filter(Boolean).length;
+                if (!balanced(cli)) split.textContent = 'Проверить оплату';
+                else if (count > 2) split.textContent = count + ' способа';
+                else split.innerHTML = cli.parts.map((n,i)=>n?'<span>'+methods[i]+' <b>'+money(n)+'</b></span>':'').join('');
+            }
+            el('payBadge').classList.toggle('split',!!cli.parts);
             el('discountLabel').textContent = cli.discount + '%';
             el('discountLabel').parentElement.classList.toggle('selected',cli.discount > 0);
 
@@ -1378,7 +1646,6 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             const scroll = list.scrollTop;
             const focused = list.contains(document.activeElement) ? document.activeElement.getAttribute('onclick') : '';
             list.innerHTML = cli.items.map(it => {
-                const icon = productIcon(it);
                 const isPiece = it.type === 'piece';
                 const remove = !isPiece || it.qty === 1;
                 const label = remove ? 'Удалить позицию' : 'Уменьшить количество';
@@ -1386,7 +1653,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
                 const extra = isPiece ? '<span>'+it.qty+'</span><button aria-label="Увеличить количество" class="mini-btn" onclick="changeQty('+it.uid+',1,event)">+</button>' : '';
                 const unit = it.type === 'weight' ? ' · '+it.qty+' г' : '';
                 return '<div class="cart-item" data-uid="'+it.uid+'"><button class="cart-item-info" onclick="openEditItemModal('+it.uid+')">'+
-                    '<span class="ill" aria-hidden="true" data-tone="'+tone(icon)+'">'+escapeText(icon)+'</span><span><h5>'+escapeText(it.name)+'</h5>'+
+                    picture(it)+'<span><h5>'+escapeText(it.name)+'</h5>'+
                     '<span class="line-price">'+money(it.sum)+'<small>'+unit+'</small></span></span></button>'+
                     '<div class="cart-item-controls">'+control+extra+'</div></div>';
             }).join('') || '<div class="empty"><span class="paper-icon" aria-hidden="true"></span>Выберите товар в каталоге</div>';
@@ -1394,7 +1661,10 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             if (focused) Array.from(list.querySelectorAll('button')).find(b=>b.getAttribute('onclick')===focused)?.focus({preventScroll:true});
             const sum = total(cli);
             const before = cli.items.reduce((acc,it)=>acc+it.sum,0);
-            el('totalLabel').textContent = cli.discount && before !== sum ? 'Итого · −'+money(before-sum) : 'Итого';
+            el('totalLabel').textContent = cli.discount && before !== sum ? money(before) : 'Итого';
+            el('totalLabel').classList.toggle('old-price',!!cli.discount && before !== sum);
+            el('cartCount').textContent = 'К чеку · ' + cli.items.length;
+            el('cartSum').textContent = money(sum);
             el('totalSum').textContent = money(sum);
             markSelection();
         }
@@ -1414,7 +1684,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
 
         function setDiscount(val) {
             getCurClient().discount = val;
-            if (saveData()) { renderActiveClient(); closeModal('modalDiscount'); }
+            if (saveData()) { renderActiveClient(); closeModal('modalDiscount'); animateTotal(); }
         }
 
         function total(cli) {
@@ -1456,13 +1726,16 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             const cli = getCurClient();
             if (!cli.items.length) return alert('Сначала добавьте товары');
             const parts = cli.parts || [];
-            el('parts').innerHTML = methods.map((method, i) => {
+            const fields = methods.map((method, i) => {
                 const label = i === 0 ? 'Наличные' : method;
                 const value = (parts[i] || 0) - (i === 1 ? cli.secondTransfer || 0 : 0);
                 const time = i === 1 || i === 2 ? '<input type="time" class="input-box" id="partTime'+i+'" aria-label="Время: '+method+'">' : '';
                 return '<label for="part'+i+'">'+label+', ₽</label><div class="tools" style="margin-bottom:8px">' +
                     '<input class="input-box" type="number" inputmode="numeric" min="0" id="part'+i+'" value="'+(value || '')+'" placeholder="0" oninput="showDifference()">'+time+'</div>';
-            }).join('');
+            });
+            el('parts').innerHTML = fields.slice(0,2).join('');
+            el('otherParts').innerHTML = fields.slice(2).join('');
+            el('extraParts').open = !!(parts[2] || parts[3] || cli.secondTransfer);
             el('partTime1').value = parts[2] && !parts[1] ? '' : cli.time || '';
             el('partTime2').value = cli.terminalTime || (!parts[1] ? cli.time || '' : '');
             el('secondTransfer').value = cli.secondTransfer || '';
@@ -1536,16 +1809,13 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             return lines.join('\n');
         }
 
-        function generateReport() {
-            const main = [], berries = [];
+        function shiftTotals() {
             let cash = 0, transfer = 0, terminal = 0, delivery = 0;
             for (const cli of state.clients) {
                 if (!cli.items.length) continue;
                 if (cli.berries) {
-                    berries.push(clientText(cli, berries.length + 1));
                     continue;
                 }
-                main.push(clientText(cli, main.length + 1));
                 const parts = payments(cli);
                 cash += parts[0];
                 transfer += parts[1];
@@ -1557,12 +1827,25 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
             const expenses = state.expenses + delivery;
             const fromStart = Math.max(0, expenses - cash);
             const remaining = state.startCash - fromStart;
+            return {cash:Math.max(0,cash-expenses),transfer,terminal,delivery,fromStart,remaining};
+        }
+
+        function generateReport() { return formatReport(shiftTotals()); }
+
+        function formatReport(sums) {
+            const {cash,transfer,terminal,delivery,fromStart,remaining} = sums;
+            const main = [], berries = [];
+            for (const cli of state.clients) {
+                if (!cli.items.length) continue;
+                const group = cli.berries ? berries : main;
+                group.push(clientText(cli,group.length+1));
+            }
             const lines = ['Касса: ' + amountText(remaining), ...main];
             const costs = [];
             if (delivery) costs.push('Доставка - ' + amountText(delivery));
             if (state.expenses) costs.push((state.expenseName || 'Прочее') + ' - ' + amountText(state.expenses));
             lines.push(costs.length ? 'Расход:\n' + costs.join('\n') : 'Расход: 0');
-            let totals = 'Нал: ' + amountText(Math.max(0, cash - expenses)) + '\nПеревод: ' + amountText(transfer);
+            let totals = 'Нал: ' + amountText(cash) + '\nПеревод: ' + amountText(transfer);
             if (terminal) totals += '\nТерминал: ' + amountText(terminal);
             lines.push(totals);
             if (berries.length) lines.push('По клубникам:\n\n' + berries.join('\n\n'));
@@ -1572,26 +1855,93 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
         }
 
         function refreshReport() {
-            const report = generateReport();
-            el('reportContent').textContent = report;
-            el('cashWarning').hidden = !report.startsWith('Касса: -');
+            const sums = shiftTotals();
+            el('reportContent').textContent = formatReport(sums);
+            el('cashWarning').hidden = sums.remaining >= 0;
+            el('remainingCash').textContent = money(sums.remaining);
+            const summary = [['Наличные',sums.cash],['Перевод',sums.transfer]];
+            if (sums.terminal) summary.push(['Терминал',sums.terminal]);
+            el('reportTotals').innerHTML = summary.map(([name,n])=>'<div>'+name+'<b>'+money(n)+'</b></div>').join('');
+            const clients = el('reportClients');
+            clients.replaceChildren();
+            for (const group of [false,true]) {
+                let number = 0;
+                for (const [index,cli] of state.clients.entries()) {
+                    if (!!cli.berries !== group || !cli.items.length) continue;
+                    if (group && !number) {
+                        const title=document.createElement('h3');
+                        title.textContent='По клубникам';
+                        clients.append(title);
+                    }
+                    const name = (cli.name || '').trim().replace(/^Клиент\s*:?\s*\d+\s*/i,'');
+                    const title = 'Клиент '+(++number)+(name?' · '+name:'');
+                    const parts = payments(cli);
+                    const paid = parts.reduce((a,b)=>a+b,0);
+                    const payment = methods.filter((_,i)=>parts[i]).join(' + ');
+                    const info = [cli.prepayment?'Предоплата':null,payment,cli.time].filter(Boolean).join(' · ');
+                    const row = document.createElement('button');
+                    row.className='report-row';
+                    row.innerHTML=picture(cli.items[0])+'<span><b>'+escapeText(title)+'</b><small>'+escapeText(info)+'</small></span><b>'+money(paid)+'</b><span class="chevron"></span>';
+                    row.onclick = () => {
+                        if (!el('expensesInput').reportValidity()) return;
+                        closeModal('modalReport');
+                        if (switchClient(index)) {
+                            editingReport = true;
+                            toggleCatalog(false);
+                            renderActiveClient();
+                        }
+                    };
+                    clients.append(row);
+                }
+            }
+            if (!clients.childElementCount) clients.textContent = 'Пока нет продаж';
+            const costs = [];
+            if (sums.delivery) costs.push(['Доставка',sums.delivery]);
+            if (state.expenses) costs.push([state.expenseName || 'Прочее',state.expenses]);
+            if (!costs.length) costs.push(['Расходы',0]);
+            el('expenseRows').innerHTML=costs.map(([name,n])=>'<div><span>'+escapeText(name)+'</span><b>'+money(n)+'</b></div>').join('');
+        }
+
+        let editingReport = false;
+        function editExpenses(open = el('expenseFields').hidden) {
+            if (!open && !el('expensesInput').reportValidity()) return;
+            el('expenseFields').hidden = !open;
+            el('expenseEdit').setAttribute('aria-expanded',String(open));
+            el('expenseEdit').textContent = open ? 'Свернуть' : 'Изменить';
+            if (open) el('expenseFields').scrollIntoView({block:'nearest'});
+        }
+
+        function showReportText(open) {
+            if (!el('expensesInput').reportValidity()) return;
+            el('overview').hidden = open;
+            el('reportContent').hidden = !open;
+            el('reportView').textContent = open ? 'Вернуться к сверке' : 'Показать текст отчёта';
+            el('reportScroll').scrollTop = 0;
         }
 
         function openReport() {
             if (state.startCash == null) return;
             const mismatch = state.clients.findIndex(c => c.items.length && !balanced(c));
             if (mismatch !== -1) {
-                switchClient(mismatch);
+                if (!switchClient(mismatch)) return;
+                editingReport = true;
+                renderActiveClient();
                 openSplit();
                 return;
             }
+            editingReport = false;
+            renderActiveClient();
             el('expensesInput').value = state.expenses || '';
             el('expenseName').value = state.expenseName || '';
             el('expensesInput').setCustomValidity('');
             el('deliveryCash').checked = state.deliveryCash;
-            el('deliveryLabel').hidden = !state.clients.some(c => c.items.some(i => i.type === 'delivery'));
+            el('deliveryLabel').hidden = !state.clients.some(c => !c.berries && c.items.some(i => i.type === 'delivery'));
+            el('modalReport').querySelector('.gemini').hidden = !state.apiKey;
             refreshReport();
+            editExpenses(false);
+            showReportText(false);
             openModal('modalReport');
+            el('reportScroll').scrollTop = 0;
         }
 
         async function copyReport(text = el('reportContent').textContent) {
@@ -1603,6 +1953,7 @@ textarea.input-box { padding:11px; height:auto; resize:vertical; min-height:72px
                 await navigator.clipboard.writeText(text);
                 notify('Отчёт скопирован');
             } catch (e) {
+                if (el('modalReport').open) showReportText(true);
                 alert('Не удалось скопировать автоматически. Выделите текст отчёта вручную.');
             }
         }

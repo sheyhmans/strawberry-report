@@ -1,7 +1,7 @@
 // The cache contains only the app shell, never reports or API requests.
 const prefix = 'lab-strawberry-pos-';
-const cacheName = prefix + '2026-12-27-1';
-const shell = ['index.html','manifest.webmanifest','berry-192.png','berry-512.png','catalog.html','shift.html','history.html'];
+const cacheName = prefix + '2026-12-27-ab2';
+const shell = ['index.html','manifest.webmanifest','berry-192.png','berry-512.png','catalog.html','shift.html','history.html','products.webp','regular.woff','bold.woff'];
 const path = name => new URL(name, self.registration.scope).href;
 
 self.addEventListener('install', event => {
