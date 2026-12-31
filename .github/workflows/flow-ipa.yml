@@ -1,0 +1,43 @@
+name: Strawberry Flow iPhone
+on:
+  push:
+    branches: [flow-ios]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source and reports
+        run: |
+          echo '3dc71a925bd72dc2831bfbcddec4f204ff8b7719be94f4bbc2ca0be343a98f9b  Strawberry-Flow-source.zip' | shasum -a 256 -c -
+          unzip -q Strawberry-Flow-source.zip
+          node Tests/report.test.cjs
+          node Tests/sales.test.cjs
+      - name: Build for iPhone
+        run: |
+          xcodebuild -version
+          xcodebuild -project Strawberry.xcodeproj -scheme Strawberry -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Check and package the unsigned IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Strawberry.app Payload/
+          test -f Payload/Strawberry.app/Web/index.html
+          test -f Payload/Strawberry.app/Web/flow.js
+          test -f Payload/Strawberry.app/Web/art/1.webp
+          test -x Payload/Strawberry.app/Strawberry
+          lipo -verify_arch arm64 Payload/Strawberry.app/Strawberry
+          plutil -lint Payload/Strawberry.app/Info.plist
+          zip -qry Strawberry-Flow.ipa Payload
+          unzip -tq Strawberry-Flow.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Strawberry-Flow-ipa
+          path: Strawberry-Flow.ipa
+          if-no-files-found: error
+          retention-days: 7
