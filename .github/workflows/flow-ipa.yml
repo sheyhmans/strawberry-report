@@ -31,7 +31,7 @@ jobs:
           test -f Payload/Strawberry.app/Web/flow.js
           test -f Payload/Strawberry.app/Web/art/1.webp
           test -x Payload/Strawberry.app/Strawberry
-          lipo -verify_arch arm64 Payload/Strawberry.app/Strawberry
+          lipo Payload/Strawberry.app/Strawberry -verify_arch arm64
           plutil -lint Payload/Strawberry.app/Info.plist
           zip -qry Strawberry-Flow.ipa Payload
           unzip -tq Strawberry-Flow.ipa
