@@ -1,35 +1,39 @@
-// The cache contains only the app shell, never reports or API requests.
-const prefix = 'strawberry-pos-';
-const cacheName = prefix + '2026-12-27-1';
-const shell = ['index.html','manifest.webmanifest','berry-192.png','berry-512.png','catalog.html','shift.html','history.html'];
-const path = name => new URL(name, self.registration.scope).href;
+// Strawberry Flow. The cache contains only public application files.
+const version = 'strawberry-pos-flow-c37cbf01a35f';
+const shell = ['index.html','manifest.webmanifest','flow-192.png','flow-512.png'];
+const path = f => new URL(f,self.registration.scope).href;
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell.map(name =>
-        new Request(path(name), {cache:'reload'})))));
+  event.waitUntil((async()=>{
+    const cache = await caches.open(version);
+    const files = await Promise.all(shell.map(f=>fetch(path(f), {cache:'reload'})));
+    if(files.some(r=>!r.ok)) throw Error('Missing application files');
+    if(!(await files[0].clone().text()).includes('const key = \'strawberry.flow.v4\';')) throw Error('Waiting for Flow deployment');
+    await Promise.all(files.map((r,i)=>cache.put(path(shell[i]),r)));
+    await self.skipWaiting();
+  })());
 });
-
-self.addEventListener('activate', event => {
-    event.waitUntil(caches.keys().then(keys => Promise.all(keys
-        .filter(key => key.startsWith(prefix) && key !== cacheName)
-        .map(key => caches.delete(key)))));
+self.addEventListener('activate', event=>{
+  event.waitUntil((async()=>{
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k=>k.startsWith('strawberry-pos-')&&k!==version).map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener('fetch', event => {
-    const request = event.request;
-    if (request.method !== 'GET') return;
-    const url = new URL(request.url);
-    const target = url.origin + url.pathname;
-    const file = target === self.registration.scope ? 'index.html' : shell.find(name => path(name) === target);
-    if (!file) return;
-    event.respondWith((async () => {
-        const cache = await caches.open(cacheName);
-        if (request.mode === 'navigate') {
-            try {
-                const response = await fetch(request);
-                if (response.ok) return response;
-            } catch {}
-        }
-        return await cache.match(path(file)) || fetch(request);
-    })());
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url), target=url.origin+url.pathname;
+  const file=target===self.registration.scope?'index.html':shell.find(f=>target===path(f));
+  if(!file)return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(version);
+    if(req.mode==='navigate'){
+      try {
+        const response=await fetch(req,{cache:'no-cache'});
+        if(response.ok && (await response.clone().text()).includes('const key = \'strawberry.flow.v4\';'))return response;
+      }catch{}
+    }
+    return (await cache.match(path(file))) || fetch(req);
+  })());
 });

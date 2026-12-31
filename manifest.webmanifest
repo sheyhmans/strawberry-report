@@ -1,15 +1,25 @@
 {
-  "name": "Strawberry — Моя касса",
-  "short_name": "Strawberry",
+  "name": "Strawberry Flow",
+  "short_name": "Flow",
   "lang": "ru",
   "id": "./",
-  "scope": "./",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f5f2",
-  "theme_color": "#ffffff",
+  "background_color": "#fff6f9",
+  "theme_color": "#fff6f9",
   "icons": [
-    {"src":"berry-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"berry-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+    {
+      "src": "flow-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "flow-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
