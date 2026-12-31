@@ -2,7 +2,7 @@ name: Strawberry Flow iPhone
 on:
   push:
     branches: [flow-ios]
-    paths: [Flow-4.1-source.zip]
+    paths: [Flow-4.1-webkit.zip]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,8 +16,8 @@ jobs:
           persist-credentials: false
       - name: Check source and reports
         run: |
-          echo 'b2d088aa4c0ca6c67a5cd36e0f571ae31a27c05dacf9436cdc1487075552510b  Flow-4.1-source.zip' | shasum -a 256 -c -
-          unzip -q Flow-4.1-source.zip
+          echo '3a3de7e88bd65c0094638bd9a1c72849cde85cda9892b945c03a760fbf54ee8e  Flow-4.1-webkit.zip' | shasum -a 256 -c -
+          unzip -q Flow-4.1-webkit.zip
           echo '978864f1e431ca0854070541ba560ea291534c5770647937a1ada772d15994cd  Strawberry/Web/report.js' | shasum -a 256 -c -
           node Tests/report.test.cjs
           node Tests/sales.test.cjs
@@ -37,8 +37,8 @@ jobs:
           plutil -lint Payload/Strawberry.app/Info.plist
           zip -qry Strawberry-Flow-4.1.ipa Payload
           unzip -tq Strawberry-Flow-4.1.ipa
-      - name: Validate screens and payments in iOS Simulator
-        run: bash Tests/simulator.sh
+      - name: Verify five mobile layouts and payments in WebKit
+        run: bash Tests/mac-test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
