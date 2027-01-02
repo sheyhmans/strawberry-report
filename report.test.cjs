@@ -4,10 +4,16 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const app = vm.createContext({ window: {} });
-vm.runInContext(html.split('<script>')[1].split('</script>')[0], app);
+// Flow separates its data model, report logic and catalog helpers from the UI.
+const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), m => m[1]);
+for (const marker of ['let catalog =', 'function generateReport(', 'function artOf(']) {
+    const source = scripts.find(script => script.includes(marker));
+    assert.ok(source, 'Missing Flow script containing ' + marker);
+    vm.runInContext(source, app, {filename: 'index.html (' + marker + ')'});
+}
 
 const check = (code) => vm.runInContext(code, app);
-const report = () => check('generateReport("test")').replaceAll('\u00a0', ' ');
+const report = () => check('generateReport()').replaceAll('\u00a0', ' ');
 const expect = (...lines) => {
     const actual = report().split('\n');
     for (const line of lines) assert.ok(actual.includes(line), line + '\n' + actual.join('\n'));
@@ -107,16 +113,35 @@ expect('(Перевод 2.150 02:35 перевод 450 02:36)', 'Цветочн�
     'Нал: 750', 'Перевод: 3.210', 'По клубникам:', 'Ящик клубники - 2', '(Нал 5.000 перевод 2.000 00:40)');
 assert.match(report(), /По клубникам:\n\nКлиент: 1\n/);
 console.log('Report checks passed');
-assert.equal(check("iconFor('Ст.голубика в шк', 'piece')"), '🫐');
-assert.equal(check("iconFor('Фруктовая корзина', 'custom')"), '🧺');
-assert.equal(check("iconFor('Роза красная', 'piece')"), '🌹');
-assert.equal(check("iconFor('Игрушка телёнок', 'piece')"), '🐮');
-assert.equal(check("iconFor('Номерной', 'bouquet')"), '💐');
-assert.equal(check("productIcon({name:'Роза',manualIcon:true,icon:'🎈'})"), '🎈');
-assert.equal(check("productIcon({name:'Клубника',icon:'📦'})"), '🍓');
+// Flow uses art indices and categories. The lab variant still tests emoji icons.
+assert.equal(check("artOf({name:'Роза красная', type:'piece'})"), 15);
+assert.equal(check("artOf({name:'Фруктовая корзина', type:'custom'})"), 12);
+assert.equal(check("artOf({name:'Букет', type:'bouquet'})"), 10);
+assert.equal(check("artOf({name:'Клубника', manualIcon:true})"), 0);
+assert.equal(check("artOf({name:'Клубника', art:7})"), 7);
+assert.equal(check("categoryOf({name:'Роза красная'})"), 'Цветы');
+assert.equal(check("categoryOf({name:'Ст.банана в шк'})"), 'Сладости');
+assert.equal(check("categoryOf({name:'Фруктовая корзина'})"), 'Фрукты');
+assert.equal(check("total({items:[{sum:1700},{type:'delivery',sum:300}],discount:20})"), 1660);
 assert.equal(check('total(state.clients[2])'),1360);
 assert.ok(check('balanced(state.clients[2])'));
 check('state.expenses = 1000');
 expect('Касса: 9.750','Нал: 0','Итог за вычетом 250: 9.750');
 assert.ok(report().endsWith('Итог за вычетом 250: 9.750'));
 console.log('Catalog and balance checks passed');
+
+// A backup must round-trip without exposing the legacy API key.
+check(`
+    loadData(clone(initialState), clone(initialCatalog));
+    newShift(10000);
+    state.apiKey = 'dummy-test-value';
+    const backupForTest = JSON.parse(snapshot());
+`);
+assert.equal(check("Object.hasOwn(backupForTest.state, 'apiKey')"), false);
+assert.ok(check('validBackup(backupForTest)'));
+check('loadData(backupForTest.state, backupForTest.catalog)');
+assert.equal(check('state.startCash'), 10000);
+assert.equal(check('catalog.length'), check('initialCatalog.length'));
+check('backupForTest.catalog.push(backupForTest.catalog[0])');
+assert.ok(!check('validBackup(backupForTest)'));
+console.log('Backup checks passed');
